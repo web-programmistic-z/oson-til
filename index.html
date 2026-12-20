@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yoldosh - Oson til</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background-color: #f4f7f5;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .main-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 650px;
+    width: 100%;
+    margin: auto 0;
+  }
+
+  /* Kartochka */
+  .status-card {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 32px 24px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* Asosiy so'z — KATTA SHRIFTDA */
+  .main-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 14px;
+    letter-spacing: -0.5px;
+  }
+
+  /* Hali ishlamasligini bildiruvchi belgi (Badge) */
+  .coming-soon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 8px 18px;
+    border-radius: 99px;
+    margin-bottom: 20px;
+    max-width: 100%;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    background-color: #d40404;
+    border-radius: 50%;
+    animation: blink 1.2s infinite ease-in-out;
+    flex-shrink: 0;
+  }
+
+  .status-text {
+    font-size: 22px;
+    font-weight: 800;
+    color: #d40404;
+  }
+
+  /* So'zning pastidagi "ishlab chiqilmoqda" animatsion chizig'i */
+  .under-construction-bar {
+    width: 100%;
+    height: 8px;
+    border-radius: 99px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #f59e0b,
+      #f59e0b 10px,
+      #fef3c7 10px,
+      #fef3c7 20px
+    );
+    background-size: 28px 28px;
+    animation: stripeMove 1s linear infinite;
+    margin-bottom: 24px;
+  }
+
+  /* "Bu sayt nima qila oladi" bloki */
+  .features-box {
+    background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    padding: 18px 16px;
+    animation: fadeUp 0.6s ease-out;
+  }
+
+  .nima {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1762ca;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  /* Tillar ro'yxati */
+  .lang-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .lang-tag {
+    background: #ffffff;
+    color: #1e3a8a;
+    border: 1px solid #bfdbfe;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(23, 98, 202, 0.06);
+    animation: floatTag 3s ease-in-out infinite;
+  }
+
+  .lang-tag:nth-child(2) { animation-delay: 0.4s; }
+  .lang-tag:nth-child(3) { animation-delay: 0.8s; }
+  .lang-tag:nth-child(4) { animation-delay: 1.2s; }
+
+  /* Imkoniyatlar */
+  .skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .skill-pill {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .future-note {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  /* Kartochka yonidagi 4 ta til tugmasi */
+  .lang-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+
+  .lang-btn {
+    padding: 10px 14px;
+    border: none;
+    background: #f8fafc;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 82px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .lang-btn:hover {
+    background: #ecfdf5;
+    color: #059669;
+  }
+
+  .lang-btn.active {
+    background: #10b981;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  }
+
+  /* Sayt pastidagi Footer ("by Zizu") */
+  .site-footer {
+    margin-top: 20px;
+    padding: 10px 0;
+    text-align: center;
+    width: 100%;
+  }
+
+  .zizu-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    background: #ffffff;
+    padding: 8px 16px;
+    border-radius: 99px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+  }
+
+  .zizu-link:hover {
+    color: #10b981;
+    border-color: #10b981;
+    transform: translateY(-2px);
+  }
+
+  /* Animatsiyalar */
+  @keyframes stripeMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 28px 0; }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.85); }
+  }
+
+  @keyframes floatTag {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MOBIL VERSIYA MOSLASHUVI */
+  @media (max-width: 600px) {
+    body {
+      padding: 12px;
+    }
+    .main-wrapper {
+      flex-direction: column-reverse;
+      gap: 12px;
+    }
+    .status-card {
+      padding: 22px 16px;
+      border-radius: 16px;
+    }
+    .main-title {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .coming-soon-badge {
+      padding: 6px 14px;
+      margin-bottom: 16px;
+    }
+    .status-text {
+      font-size: 16px;
+    }
+    .features-box {
+      padding: 14px 12px;
+    }
+    .nima {
+      font-size: 15px;
+    }
+    .lang-tag {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+    .skill-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+    .lang-sidebar {
+      flex-direction: row;
+      width: 100%;
+      padding: 8px;
+      gap: 6px;
+    }
+    .lang-btn {
+      flex: 1;
+      min-width: auto;
+      padding: 10px 4px;
+      font-size: 12px;
+    }
+    .site-footer {
+      margin-top: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="main-wrapper">
+  <!-- Kartochka -->
+  <div class="status-card" id="card">
+    <h1 class="main-title" id="title-text">Oson til</h1>
+    
+    <div class="coming-soon-badge">
+      <span class="status-dot"></span>
+      <span id="status-text" class="status-text">Tez kunda ishga tushadi</span>
+    </div>
+
+    <!-- Pastidagi ogohlantiruvchi animatsion chiziq -->
+    <div class="under-construction-bar"></div>
+
+    <!-- Imkoniyatlar qismi -->
+    <div class="features-box">
+      <span class="nima" id="what-title">Bu sayt nima qila oladi? — Oson til o'rganish</span>
+      
+      <div class="lang-tags" id="lang-list">
+        <span class="lang-tag">🇸🇦 Arab tili</span>
+        <span class="lang-tag">🇬🇧 Ingliz tili</span>
+        <span class="lang-tag">🇷🇺 Rus tili</span>
+        <span class="lang-tag">🇺🇿 Yangi O'zbekcha</span>
+      </div>
+
+      <div class="skills-list" id="skills-list">
+        <span class="skill-pill">📖 O'qilishi</span>
+        <span class="skill-pill">✍️ Yozilishi</span>
+        <span class="skill-pill">📚 Lug'at</span>
+        <span class="skill-pill">💻 Online dars</span>
+      </div>
+
+      <p class="future-note" id="future-note">Shular sizni oldinda kutyapti ✨</p>
+    </div>
+  </div>
+
+  <!-- 4 xil til paneli -->
+  <div class="lang-sidebar">
+    <button class="lang-btn active" onclick="setLang('uz', this)">🇺🇿 O'ZB</button>
+    <button class="lang-btn" onclick="setLang('en', this)">🇬🇧 ENG</button>
+    <button class="lang-btn" onclick="setLang('ru', this)">🇷🇺 RU</button>
+    <button class="lang-btn" onclick="setLang('ar', this)">🇸🇦 عرب</button>
+  </div>
+</div>
+
+<!-- Sayt pastidagi havola -->
+<footer class="site-footer">
+  <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="zizu-link">
+    by Zizu
+  </a>
+</footer>
+
+<script>
+  const translations = {
+    uz: {
+      title: "Oson til",
+      status: "Tez kunda ishga tushadi",
+      whatTitle: "Bu sayt nima qila oladi? — Oson til o'rganish",
+      langs: ["🇸🇦 Arab tili", "🇬🇧 Ingliz tili", "🇷🇺 Rus tili", "🇺🇿 Yangi O'zbekcha"],
+      skills: ["📖 O'qilishi", "✍️ Yozilishi", "📚 Lug'at", "💻 Online dars"],
+      note: "Shular sizni oldinda kutyapti ✨",
+      dir: "ltr"
+    },
+    en: {
+      title: "Easy language",
+      status: "Coming soon",
+      whatTitle: "What can this site do? — Easy language learning",
+      langs: ["🇸🇦 Arabic", "🇬🇧 English", "🇷🇺 Russian", "🇺🇿 New Uzbek"],
+      skills: ["📖 Reading", "✍️ Writing", "📚 Dictionary", "💻 Online lessons"],
+      note: "All of these are waiting for you ahead ✨",
+      dir: "ltr"
+    },
+    ru: {
+      title: "Простой язык",
+      status: "Скоро запуск",
+      whatTitle: "Что умеет этот сайт? — Лёгкое изучение языков",
+      langs: ["🇸🇦 Арабский", "🇬🇧 Английский", "🇷🇺 Русский", "🇺🇿 Новый узбекский"],
+      skills: ["📖 Чтение", "✍️ Письмо", "📚 Словарь", "💻 Онлайн-уроки"],
+      note: "Всё это ждёт вас впереди ✨",
+      dir: "ltr"
+    },
+    ar: {
+      title: "لغة سهلة",
+      status: "قريباً",
+      whatTitle: "ماذا يقدم هذا الموقع؟ — تعلم اللغات بسهولة",
+      langs: ["🇸🇦 اللغة العربية", "🇬🇧 الإنجليزية", "🇷🇺 الروسية", "🇺🇿 الأوزبكية الجديدة"],
+      skills: ["📖 القراءة", "✍️ الكتابة", "📚 القاموس", "💻 دروس أونلاين"],
+      note: "كل هذا بانتظارك قريباً ✨",
+      dir: "rtl"
+    }
+  };
+
+  function setLang(lang, btn) {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const data = translations[lang];
+    document.getElementById('title-text').textContent = data.title;
+document.getElementById('status-text').textContent = data.status;
+document.getElementById('what-title').textContent = data.whatTitle;
+document.getElementById('future-note').textContent = data.note;
+document.getElementById('card').setAttribute('dir', data.dir);
+const langList = document.getElementById('lang-list');
+langList.innerHTML = data.langs.map(item => <span class="lang-tag">${item}</span>).join('');
+const skillsList = document.getElementById('skills-list');
+skillsList.innerHTML = data.skills.map(item => <span class="skill-pill">${item}</span>).join('');
+}
