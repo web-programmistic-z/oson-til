@@ -1,0 +1,1138 @@
+import { useState, useEffect } from 'react'
+import './App.css'
+
+const courseData = {
+  ar: {
+    name: 'Arab tili',
+    flag: '🇸🇦',
+    voiceCode: 'ar-SA',
+    dir: 'rtl',
+    accent: '#58cc02',
+    accentDark: '#45a900',
+    lessons: [
+      { id: 1, title: '1-dars: Salomlashish', desc: 'Kundalik salomlashish va hol-ahvol so‘rash iboralari.' },
+      { id: 2, title: '2-dars: Arab alifbosi', desc: 'Harflarning so‘z boshi, o‘rtasi va oxirida yozilishi.' },
+      { id: 3, title: '3-dars: Oddiy gaplar', desc: 'O‘zini tanishtirish va savol berish qoidalari.' },
+    ],
+    words: [
+      { category: 'Salomlashuv', word: 'مَرْحَبًا', read: 'Marhaban', meaning: 'Salom' },
+      { category: 'Salomlashuv', word: 'شُكْرًا', read: 'Shukran', meaning: 'Rahmat' },
+      { category: 'Maktab', word: 'كِتَابٌ', read: 'Kitabun', meaning: 'Kitob' },
+      { category: 'Maktab', word: 'قَلَمٌ', read: 'Qalamun', meaning: 'Qalam' },
+      { category: 'Maktab', word: 'مَدْرَسَةٌ', read: 'Madrasatun', meaning: 'Maktab' },
+      { category: 'Maktab', word: 'مُدَرِّسٌ', read: 'Mudarrisun', meaning: 'O‘qituvchi' },
+      { category: 'Maktab', word: 'طَبِيبٌ', read: 'Tabiibun', meaning: 'Shifokor' },
+      { category: 'Kundalik', word: 'مَاءٌ', read: "Maa'un", meaning: 'Suv' },
+      { category: 'Kundalik', word: 'بَيْتٌ', read: 'Baytun', meaning: 'Uy' },
+      { category: 'Kundalik', word: 'صَدِيقٌ', read: 'Sadiiqun', meaning: "Do'st" },
+      { category: 'Kundalik', word: 'طَعَامٌ', read: "Ta'aamun", meaning: 'Ovqat' },
+      { category: 'Uy', word: 'بَابٌ', read: 'Baabun', meaning: 'Eshik' },
+      { category: 'Uy', word: 'نَافِذَةٌ', read: 'Naafidzatun', meaning: 'Deraza' },
+      { category: 'Kundalik', word: 'سَيَّارَةٌ', read: 'Sayyaaratun', meaning: 'Mashina' },
+      { category: 'Ovqat', word: 'تُفَّاحٌ', read: 'Tuffaahun', meaning: 'Olma' },
+      { category: 'Ovqat', word: 'لَبَنٌ', read: 'Labanun', meaning: 'Sut' },
+      { category: 'Ovqat', word: 'خُبْزٌ', read: 'Khubzun', meaning: 'Non' },
+      { category: 'Kundalik', word: 'يَوْمٌ', read: 'Yawmun', meaning: 'Kun' },
+      { category: 'Kundalik', word: 'لَيْلٌ', read: 'Laylun', meaning: 'Tun' },
+      { category: 'Tabiat', word: 'شَمْسٌ', read: 'Shamsun', meaning: 'Quyosh' },
+      { category: 'Tabiat', word: 'قَمَرٌ', read: 'Qamarun', meaning: 'Oy' },
+      { category: 'Tabiat', word: 'زَهْرَةٌ', read: 'Zahratun', meaning: 'Gul' },
+      { category: 'Tabiat', word: 'خَرِيطَةٌ', read: 'Khariitatun', meaning: 'Xarita' },
+      { category: 'Umumiy', word: 'عَدَدٌ', read: 'Adadun', meaning: 'Son' },
+    ],
+    quizzes: [
+      { q: '«شُكْرًا» so‘zining tarjimasi qaysi?', opts: ['Salom', 'Rahmat', 'Kitob'], ans: 'Rahmat' },
+      { q: '«Kitob» arab tilida qanday aytiladi?', opts: ['قَلَمٌ', 'مَرْحَبًا', 'كِتَابٌ'], ans: 'كِتَابٌ' },
+      { q: '«مَرْحَبًا» nimani anglatadi?', opts: ['Salom', 'Rahmat', 'Qalam'], ans: 'Salom' },
+      { q: '«قَلَمٌ» so‘zining tarjimasi qaysi?', opts: ['Uy', 'Qalam', 'Kitob'], ans: 'Qalam' },
+      { q: '«مَاءٌ» so‘zining ma’nosi nima?', opts: ['Suv', 'Ovqat', 'Maktab'], ans: 'Suv' },
+      { q: '«Uy» arab tilida qanday aytiladi?', opts: ['صَدِيقٌ', 'بَيْتٌ', 'طَعَامٌ'], ans: 'بَيْتٌ' },
+      { q: '«مَدْرَسَةٌ» nimani anglatadi?', opts: ['Do‘st', 'Maktab', 'Suv'], ans: 'Maktab' },
+      { q: '«صَدِيقٌ» so‘zining tarjimasi qaysi?', opts: ['Do‘st', 'Ovqat', 'Qalam'], ans: 'Do‘st' },
+      { q: '«Ovqat» arab tilida qanday aytiladi?', opts: ['مَاءٌ', 'طَعَامٌ', 'كِتَابٌ'], ans: 'طَعَامٌ' },
+    ],
+  },
+  en: {
+    name: 'Ingliz tili',
+    flag: '🇬🇧',
+    voiceCode: 'en-US',
+    dir: 'ltr',
+    accent: '#3b82f6',
+    accentDark: '#2563eb',
+    lessons: [
+      { id: 1, title: '1-dars: Tanishuv (Greetings)', desc: 'Salomlashish va o‘zingiz haqingizda qisqacha gapirish.' },
+      { id: 2, title: '2-dars: To be fe’li', desc: 'Am, is, are qo‘shimchalarining to‘g‘ri ishlatilishi.' },
+      { id: 3, title: '3-dars: Oddiy gaplar', desc: 'Oddiy kundalik gaplarni o‘rganish.' },
+    ],
+    words: [
+      { word: 'Hello', read: 'Helou', meaning: 'Salom' },
+      { word: 'Book', read: 'Buk', meaning: 'Kitob' },
+      { word: 'Knowledge', read: 'Nolij', meaning: 'Bilim' },
+      { word: 'Success', read: 'Sakses', meaning: 'Muvaffaqiyat' },
+      { word: 'Water', read: 'Uoter', meaning: 'Suv' },
+      { word: 'House', read: 'Haus', meaning: 'Uy' },
+      { word: 'Friend', read: 'Frend', meaning: "Do'st" },
+      { word: 'School', read: 'Skul', meaning: 'Maktab' },
+      { word: 'Food', read: 'Fud', meaning: 'Ovqat' },
+    ],
+    quizzes: [
+      { q: '«Knowledge» so‘zining ma’nosi nima?', opts: ['Kitob', 'Bilim', 'Maktab'], ans: 'Bilim' },
+      { q: '«Muvaffaqiyat» ingliz tilida qanday yoziladi?', opts: ['Success', 'Hello', 'Book'], ans: 'Success' },
+      { q: '«Hello» so‘zining tarjimasi qaysi?', opts: ['Salom', 'Rahmat', 'Suv'], ans: 'Salom' },
+      { q: '«Book» so‘zi o‘zbek tilida nima degani?', opts: ['Uy', 'Kitob', 'Ovqat'], ans: 'Kitob' },
+      { q: '«Suv» ingliz tilida qanday aytiladi?', opts: ['Food', 'Water', 'School'], ans: 'Water' },
+      { q: '«House» so‘zining ma’nosi nima?', opts: ['Uy', 'Do‘st', 'Maktab'], ans: 'Uy' },
+      { q: '«Do‘st» ingliz tilida qanday aytiladi?', opts: ['Friend', 'Food', 'Book'], ans: 'Friend' },
+      { q: '«School» so‘zining tarjimasi qaysi?', opts: ['Ovqat', 'Maktab', 'Suv'], ans: 'Maktab' },
+      { q: '«Ovqat» ingliz tilida qanday aytiladi?', opts: ['House', 'Water', 'Food'], ans: 'Food' },
+    ],
+  },
+  ru: {
+    name: 'Rus tili',
+    flag: '🇷🇺',
+    voiceCode: 'ru-RU',
+    dir: 'ltr',
+    accent: '#ef4444',
+    accentDark: '#dc2626',
+    lessons: [
+      { id: 1, title: '1-dars: Приветствие', desc: 'Rasmiy va norasmiy salomlashish qoidalari.' },
+      { id: 2, title: '2-dars: Rodlar (Jinslar)', desc: 'Мужской, женский va средний rodlarni ajratish.' },
+      { id: 3, title: '3-dars: Oddiy gaplar', desc: 'Do‘konda va ko‘chada kerak bo‘ladigan iboralar.' },
+    ],
+    words: [
+      { word: 'Привет', read: 'Privet', meaning: 'Salom' },
+      { word: 'Спасибо', read: 'Spasibo', meaning: 'Rahmat' },
+      { word: 'Книга', read: 'Kniga', meaning: 'Kitob' },
+      { word: 'Урок', read: 'Urok', meaning: 'Dars' },
+      { word: 'Вода', read: 'Voda', meaning: 'Suv' },
+      { word: 'Дом', read: 'Dom', meaning: 'Uy' },
+      { word: 'Друг', read: 'Drug', meaning: "Do'st" },
+      { word: 'Школа', read: 'Shkola', meaning: 'Maktab' },
+      { word: 'Еда', read: 'Yeda', meaning: 'Ovqat' },
+    ],
+    quizzes: [
+      { q: '«Книга» so‘zi o‘zbek tilida nima degani?', opts: ['Dars', 'Kitob', 'Salom'], ans: 'Kitob' },
+      { q: '«Rahmat» rus tilida qanday aytiladi?', opts: ['Привет', 'Урок', 'Спасибо'], ans: 'Спасибо' },
+      { q: '«Привет» so‘zining tarjimasi qaysi?', opts: ['Salom', 'Rahmat', 'Uy'], ans: 'Salom' },
+      { q: '«Вода» so‘zi o‘zbek tilida nima degani?', opts: ['Maktab', 'Suv', 'Do‘st'], ans: 'Suv' },
+      { q: '«Uy» rus tilida qanday aytiladi?', opts: ['Друг', 'Дом', 'Еда'], ans: 'Дом' },
+      { q: '«Друг» so‘zining ma’nosi nima?', opts: ['Do‘st', 'Ovqat', 'Dars'], ans: 'Do‘st' },
+      { q: '«Школа» so‘zining tarjimasi qaysi?', opts: ['Kitob', 'Maktab', 'Suv'], ans: 'Maktab' },
+      { q: '«Ovqat» rus tilida qanday aytiladi?', opts: ['Вода', 'Еда', 'Дом'], ans: 'Еда' },
+      { q: '«Еда» so‘zi o‘zbek tilida nima degani?', opts: ['Ovqat', 'Salom', 'Uy'], ans: 'Ovqat' },
+    ],
+  },
+  uz: {
+    name: "Yangi O'zbekcha",
+    flag: '🇺🇿',
+    voiceCode: 'uz-UZ',
+    dir: 'ltr',
+    accent: '#14b8a6',
+    accentDark: '#0d9488',
+    lessons: [
+      { id: 1, title: '1-dars: Yangi alifbo harflari', desc: 'O‘ va G‘ harflarining yozilish qoidalari.' },
+      { id: 2, title: '2-dars: Imlo qoidalari', desc: 'Qo‘shib va ajratib yoziladigan so‘zlar.' },
+      { id: 3, title: '3-dars: Nutq madaniyati', desc: 'To‘g‘ri talaffuz va adabiy til me’yorlari.' },
+    ],
+    words: [
+      { word: 'O‘zbekiston', read: "O'zbekiston", meaning: 'Vatanimiz' },
+      { word: 'Ma’rifat', read: "Ma'rifat", meaning: 'Bilim va ziyo' },
+      { word: 'G‘alaba', read: "G'alaba", meaning: 'Zafar' },
+      { word: 'Kitobxon', read: 'Kitobxon', meaning: 'Kitob o‘quvchi' },
+      { word: 'Suv', read: 'Suv', meaning: 'Ichimlik' },
+      { word: 'Uy', read: 'Uy', meaning: 'Yashash joyi' },
+      { word: 'Do‘st', read: "Do'st", meaning: 'Yaqin inson' },
+      { word: 'Maktab', read: 'Maktab', meaning: 'Ta’lim maskani' },
+      { word: 'Ovqat', read: 'Ovqat', meaning: 'Taom' },
+    ],
+    quizzes: [
+      { q: 'Qaysi so‘z imlo jihatdan to‘g‘ri yozilgan?', opts: ["O'zbekiston", 'O‘zbekiston', 'Ozbekiston'], ans: 'O‘zbekiston' },
+      { q: '«G‘alaba» so‘zida qaysi harf ishlatilgan?', opts: ['G‘', "G'", 'G'], ans: 'G‘' },
+      { q: '«Suv» so‘zining ma’nosi nima?', opts: ['Ichimlik', 'Taom', 'Yashash joyi'], ans: 'Ichimlik' },
+      { q: '«Uy» nima?', opts: ['Ta’lim maskani', 'Yashash joyi', 'Yaqin inson'], ans: 'Yashash joyi' },
+      { q: '«Do‘st» kim?', opts: ['Kitob o‘quvchi', 'Yaqin inson', 'Taom'], ans: 'Yaqin inson' },
+      { q: 'Ta’lim maskani qaysi?', opts: ['Maktab', 'Ovqat', 'Zafar'], ans: 'Maktab' },
+      { q: '«Ovqat» so‘zining ma’nodoshi qaysi?', opts: ['Suv', 'Taom', 'Uy'], ans: 'Taom' },
+      { q: '«Ma’rifat» nimani anglatadi?', opts: ['Bilim va ziyo', 'Yashash joyi', 'Ichimlik'], ans: 'Bilim va ziyo' },
+      { q: '«Kitobxon» kim?', opts: ['Kitob o‘quvchi', 'Yaqin inson', 'Ta’lim maskani'], ans: 'Kitob o‘quvchi' },
+    ],
+  },
+}
+
+const sections = [
+  { id: 'lessons', icon: 'lessons', title: 'Darslar' },
+  { id: 'dictionary', icon: 'dictionary', title: "Lug'at" },
+  { id: 'quiz', icon: 'quiz', title: 'Testlar' },
+  { id: 'notes', icon: 'notes', title: 'Yondaftarcha' },
+]
+
+const unitLessonNames = {
+  0: [
+    'Salom so‘zlari',
+    'O‘zingni tanishtirish',
+    'Hol-ahvolni so‘rash',
+    'Minnatdorchilik',
+    'Xayrlashish',
+    'Sodda savollar',
+    'Rasmiy salomlashish',
+    'Norasmiy salomlashish',
+    'Kichik suhbat',
+    'Takrorlash testi',
+  ],
+  1: [
+    'Alifbolar bilan tanishish',
+    'Unli harflar',
+    'Undosh harflar',
+    'Harflar tovushi',
+    'So‘z boshi',
+    'So‘z o‘rtasi',
+    'So‘z oxiri',
+    'Qo‘sh harflar',
+    'Oddiy o‘qish',
+    'Alifbo testi',
+  ],
+  2: [
+    'Sodda gap tuzilishi',
+    'Men so‘zlari',
+    'Sen so‘zlari',
+    'Unda savol',
+    'Bu / u so‘zlari',
+    'Salbiy gap',
+    'O‘zbekcha tarjima',
+    'Kundalik gaplar',
+    'Qisqa dialog',
+    'Oddiy gaplar testi',
+  ],
+}
+
+const flatIconArt = {
+  brand: (
+    <>
+      <circle cx="12" cy="12" r="10" fill="#58cc02" />
+      <circle cx="12" cy="12" r="6.2" fill="#ffffff" />
+      <path d="m12 7.4 1.25 2.55 2.82.41-2.04 1.98.48 2.8L12 13.86l-2.51 1.28.48-2.8-2.04-1.98 2.82-.41z" fill="#58cc02" />
+    </>
+  ),
+  lessons: (
+    <>
+      <path fill="#60a5fa" d="M3 5.5c3.2-.8 6.2.1 9 2.5v11c-2.8-2.4-5.8-3.3-9-2.5z" />
+      <path fill="#34d399" d="M21 5.5c-3.2-.8-6.2.1-9 2.5v11c2.8-2.4 5.8-3.3 9-2.5z" />
+      <path d="M12 8v11" fill="none" stroke="#fff" strokeWidth="1.5" />
+    </>
+  ),
+  dictionary: (
+    <>
+      <rect x="3" y="4" width="8" height="16" rx="2" fill="#f59e0b" />
+      <rect x="13" y="6" width="8" height="14" rx="2" fill="#8b5cf6" />
+      <path d="M5.5 8h3M5.5 11h3M15.5 10h3M15.5 13h3" stroke="#fff" strokeLinecap="round" strokeWidth="1.5" />
+    </>
+  ),
+  quiz: (
+    <>
+      <rect x="4" y="4" width="16" height="18" rx="3" fill="#60a5fa" />
+      <rect x="8" y="2" width="8" height="5" rx="2" fill="#fbbf24" />
+      <path d="m7.5 12 1.5 1.5 2.5-3M13.5 12H17M7.5 17l1.5 1.5 2.5-3M13.5 17H17" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+    </>
+  ),
+  notes: (
+    <>
+      <path fill="#a78bfa" d="M6 2h8l5 5v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2" />
+      <path fill="#ddd6fe" d="M14 2v5h5" />
+      <path fill="#fbbf24" d="m8 16 6.8-6.8 2 2L10 18H8z" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3.2" fill="#f8fafc" />
+      <path fill="#94a3b8" d="m20.5 13.2.1-1.2-.1-1.2-2.1-.7a7.8 7.8 0 0 0-.7-1.7l1.1-1.9-1.7-1.7-1.9 1.1a7.8 7.8 0 0 0-1.7-.7L12.8 3h-1.6l-.7 2.1a7.8 7.8 0 0 0-1.7.7L6.9 4.7 5.2 6.4l1.1 1.9a7.8 7.8 0 0 0-.7 1.7l-2.1.7.1 1.2-.1 1.2 2.1.7c.2.6.4 1.2.7 1.7l-1.1 1.9 1.7 1.7 1.9-1.1c.5.3 1.1.5 1.7.7l.7 2.1h1.6l.7-2.1c.6-.2 1.2-.4 1.7-.7l1.9 1.1 1.7-1.7-1.1-1.9c.3-.5.5-1.1.7-1.7z" />
+      <circle cx="12" cy="12" r="3.2" fill="#fff" />
+    </>
+  ),
+  graduation: (
+    <>
+      <path fill="#34d399" d="m2 8 10-5 10 5-10 5z" />
+      <path fill="#60a5fa" d="M5 10v5c4.2 3.2 9.8 3.2 14 0v-5l-7 3.5z" />
+      <path d="M21 8v7" stroke="#f59e0b" strokeLinecap="round" strokeWidth="2" />
+      <circle cx="21" cy="16.5" r="1.5" fill="#f59e0b" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path fill="#fbbf24" d="M7 3h10v5a5 5 0 0 1-10 0z" />
+      <path fill="#f59e0b" d="M7 5H3v2a5 5 0 0 0 5 5V9a4 4 0 0 1-1-4m10 0h4v2a5 5 0 0 1-5 5V9a4 4 0 0 0 1-4" />
+      <path fill="#d97706" d="M10 12h4v5h-4zM7 18h10v3H7z" />
+    </>
+  ),
+  audio: (
+    <>
+      <path fill="#60a5fa" d="M3 9v6h4l5 4V5L7 9z" />
+      <path d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12" fill="none" stroke="#34d399" strokeLinecap="round" strokeWidth="2" />
+    </>
+  ),
+  correct: (
+    <>
+      <circle cx="12" cy="12" r="10" fill="#10b981" />
+      <path d="m7 12 3.2 3.2L17.5 8" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+    </>
+  ),
+  incorrect: (
+    <>
+      <circle cx="12" cy="12" r="10" fill="#ef6a58" />
+      <path d="m8.5 8.5 7 7m0-7-7 7" fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="2.2" />
+    </>
+  ),
+}
+
+const FlatIcon = ({ name, className = '' }) => (
+  <svg
+    className={`flat-icon ${className}`}
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {flatIconArt[name]}
+  </svg>
+)
+
+const playQuizSound = (isCorrect) => {
+  if (!window.AudioContext) return
+
+  const audioContext = new window.AudioContext()
+  const oscillator = audioContext.createOscillator()
+  const gain = audioContext.createGain()
+  const startTime = audioContext.currentTime
+
+  oscillator.type = 'sine'
+  oscillator.frequency.setValueAtTime(isCorrect ? 520 : 330, startTime)
+  oscillator.frequency.exponentialRampToValueAtTime(isCorrect ? 880 : 165, startTime + 0.18)
+  gain.gain.setValueAtTime(0.0001, startTime)
+  gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.02)
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22)
+  oscillator.connect(gain)
+  gain.connect(audioContext.destination)
+  oscillator.addEventListener('ended', () => {
+    void audioContext.close()
+  }, { once: true })
+  oscillator.start(startTime)
+  oscillator.stop(startTime + 0.23)
+}
+
+function App() {
+  const [selectedLang, setSelectedLang] = useState('ar')
+  const [activeTab, setActiveTab] = useState('lessons')
+  const [wordCategory, setWordCategory] = useState('Barchasi')
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('osontil_theme')
+    return ['white', 'gray', 'dark'].includes(savedTheme) ? savedTheme : 'white'
+  })
+  const [score, setScore] = useState(() => Number(localStorage.getItem('osontil_score')) || 0)
+  const [qIndex, setQIndex] = useState(0)
+  const [feedback, setFeedback] = useState('')
+  const [selectedAnswer, setSelectedAnswer] = useState('')
+  const [notes, setNotes] = useState(() => localStorage.getItem('osontil_notes') || '')
+  const [hearts, setHearts] = useState(() => Number(localStorage.getItem('osontil_hearts')) || 5)
+  const [streak, setStreak] = useState(() => Number(localStorage.getItem('osontil_streak')) || 0)
+  const [lessonIndex, setLessonIndex] = useState(null)
+  const [lessonQuestionIndex, setLessonQuestionIndex] = useState(0)
+  const [lessonAnswer, setLessonAnswer] = useState('')
+  const [lessonFeedback, setLessonFeedback] = useState('')
+  const [lessonFinished, setLessonFinished] = useState(false)
+  const [activeUnitIndex, setActiveUnitIndex] = useState(null)
+  const [quizFinished, setQuizFinished] = useState(false)
+  const [quizHearts, setQuizHearts] = useState(5)
+  const [quizCorrect, setQuizCorrect] = useState(0)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [lessonLockEnabled, setLessonLockEnabled] = useState(() =>
+    localStorage.getItem('osontil_lesson_lock') !== 'false'
+  )
+  const today = new Date().toISOString().slice(0, 10)
+  const [dailyXp, setDailyXp] = useState(() => {
+    const saved = JSON.parse(localStorage.getItem('osontil_daily_goal')) || {}
+    return saved.date === new Date().toISOString().slice(0, 10) ? Number(saved.xp) || 0 : 0
+  })
+  const [completedLessons, setCompletedLessons] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('osontil_completed_lessons')) || {}
+    } catch {
+      return {}
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem('osontil_score', score)
+  }, [score])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_notes', notes)
+  }, [notes])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_hearts', hearts)
+  }, [hearts])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_streak', streak)
+  }, [streak])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_completed_lessons', JSON.stringify(completedLessons))
+  }, [completedLessons])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_daily_goal', JSON.stringify({ date: today, xp: dailyXp }))
+  }, [today, dailyXp])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('osontil_theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_lesson_lock', lessonLockEnabled ? 'true' : 'false')
+  }, [lessonLockEnabled])
+
+  const current = courseData[selectedLang]
+  const activeQuestion = current.quizzes[qIndex]
+  const [questionLead, ...questionRest] = activeQuestion.q.split(' ')
+  const wordCategories = [
+    'Barchasi',
+    ...new Set(current.words.map((item) => item.category || 'Umumiy')),
+  ]
+  const visibleWords = wordCategory === 'Barchasi'
+    ? current.words
+    : current.words.filter((item) => (item.category || 'Umumiy') === wordCategory)
+
+  // Ovozli o'qish funksiyasi
+  const speakWord = (text, langCode) => {
+    let spokenText = text
+    let shortLang = langCode.split('-')[0]
+
+    if (shortLang === 'uz') {
+      spokenText = text
+        .replace(/o(?:‘|’|ʻ|')/gi, 'у')
+        .replace(/g(?:‘|’|ʻ|')/gi, 'г')
+        .replace(/sh/gi, 'ш')
+        .replace(/ch/gi, 'ч')
+        .replace(/x/gi, 'х')
+        .replace(/a/gi, 'а')
+        .replace(/b/gi, 'б')
+        .replace(/d/gi, 'д')
+        .replace(/e/gi, 'э')
+        .replace(/f/gi, 'ф')
+        .replace(/g/gi, 'г')
+        .replace(/h/gi, 'х')
+        .replace(/i/gi, 'и')
+        .replace(/j/gi, 'дж')
+        .replace(/k/gi, 'к')
+        .replace(/l/gi, 'л')
+        .replace(/m/gi, 'м')
+        .replace(/n/gi, 'н')
+        .replace(/o/gi, 'о')
+        .replace(/p/gi, 'п')
+        .replace(/q/gi, 'к')
+        .replace(/r/gi, 'р')
+        .replace(/s/gi, 'с')
+        .replace(/t/gi, 'т')
+        .replace(/u/gi, 'у')
+        .replace(/v/gi, 'в')
+        .replace(/y/gi, 'й')
+        .replace(/z/gi, 'з')
+      shortLang = 'ru'
+    }
+
+    const fallbackToBrowser = () => {
+      if (!('speechSynthesis' in window)) return
+
+      window.speechSynthesis.cancel()
+      const utterance = new SpeechSynthesisUtterance(spokenText)
+      utterance.lang = langCode
+      utterance.rate = 0.85
+      utterance.pitch = 1
+
+      const speakWithAvailableVoice = () => {
+        const voices = window.speechSynthesis.getVoices()
+        const exactVoice = voices.find((item) =>
+          item.lang.toLowerCase().replace('_', '-') === langCode.toLowerCase()
+        )
+        const languageVoice = voices.find((item) =>
+          item.lang.toLowerCase().startsWith(shortLang.toLowerCase())
+        )
+
+        if (exactVoice || languageVoice) {
+          utterance.voice = exactVoice || languageVoice
+        }
+        window.speechSynthesis.speak(utterance)
+      }
+
+      if (window.speechSynthesis.getVoices().length) {
+        speakWithAvailableVoice()
+      } else {
+        window.speechSynthesis.addEventListener(
+          'voiceschanged',
+          speakWithAvailableVoice,
+          { once: true }
+        )
+        window.setTimeout(speakWithAvailableVoice, 500)
+      }
+    }
+
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${shortLang}&q=${encodeURIComponent(spokenText)}`
+    const audio = new Audio(url)
+    let fallbackStarted = false
+
+    const startBrowserFallback = () => {
+      if (fallbackStarted) return
+      fallbackStarted = true
+      window.clearTimeout(fallbackTimer)
+      audio.pause()
+      fallbackToBrowser()
+    }
+
+    const fallbackTimer = window.setTimeout(startBrowserFallback, 1800)
+    audio.addEventListener('ended', () => window.clearTimeout(fallbackTimer), { once: true })
+    audio.addEventListener('error', startBrowserFallback, { once: true })
+    audio.play()
+      .catch(startBrowserFallback)
+  }
+
+  const handleLangChange = (id) => {
+    setSelectedLang(id)
+    setQIndex(0)
+    setFeedback('')
+    setSelectedAnswer('')
+    setWordCategory('Barchasi')
+    setActiveUnitIndex(null)
+    setQuizFinished(false)
+    setQuizHearts(5)
+    setQuizCorrect(0)
+  }
+
+  const startQuiz = () => {
+    setQIndex(0)
+    setFeedback('')
+    setSelectedAnswer('')
+    setQuizFinished(false)
+    setQuizHearts(5)
+    setQuizCorrect(0)
+    setActiveTab('quiz')
+  }
+
+  const awardXp = (amount) => {
+    setScore((value) => value + amount)
+    setDailyXp((value) => value + amount)
+  }
+
+  const checkAnswer = (opt) => {
+    if (feedback) return
+    const correctAns = current.quizzes[qIndex].ans
+    const isCorrect = opt === correctAns
+    setSelectedAnswer(opt)
+    playQuizSound(isCorrect)
+
+    if (isCorrect) {
+      setFeedback("To'g'ri javob! +10 ball")
+      awardXp(10)
+      setQuizCorrect((value) => value + 1)
+      setStreak((value) => value + 1)
+    } else {
+      setFeedback(`Noto'g'ri. To'g'ri javob: ${correctAns}`)
+      setQuizHearts((value) => Math.max(0, value - 1))
+    }
+  }
+
+  const nextQuestion = () => {
+    if (qIndex + 1 >= current.quizzes.length || quizHearts === 0) {
+      setQuizFinished(true)
+      setFeedback('')
+      setSelectedAnswer('')
+      return
+    }
+    setFeedback('')
+    setSelectedAnswer('')
+    setQIndex((prev) => (prev + 1) % current.quizzes.length)
+  }
+
+  const lessonExercises = lessonIndex !== null
+    ? Array.from({ length: 3 }, (_, offset) => {
+      const quizIndex = (lessonIndex * 3 + offset) % current.quizzes.length
+      return current.quizzes[quizIndex]
+    })
+    : []
+  const bannerLessonIndex = current.lessons.findIndex((_, index) =>
+    !completedLessons[`${selectedLang}-${index}`]
+  )
+  const resolvedBannerIndex = bannerLessonIndex === -1
+    ? current.lessons.length - 1
+    : bannerLessonIndex
+  const bannerLesson = current.lessons[resolvedBannerIndex]
+
+  const startLesson = (index) => {
+    if (hearts === 0) setHearts(5)
+    setLessonIndex(index)
+    setLessonQuestionIndex(0)
+    setLessonAnswer('')
+    setLessonFeedback('')
+    setLessonFinished(false)
+    setActiveTab('lesson-practice')
+  }
+
+  const checkLessonAnswer = (option) => {
+    if (lessonFeedback || lessonFinished) return
+
+    const exercise = lessonExercises[lessonQuestionIndex]
+    const isCorrect = option === exercise.ans
+    setLessonAnswer(option)
+    playQuizSound(isCorrect)
+
+    if (isCorrect) {
+      setLessonFeedback('correct')
+      awardXp(5)
+      setStreak((value) => value + 1)
+    } else {
+      setLessonFeedback('incorrect')
+      setHearts((value) => Math.max(0, value - 1))
+    }
+  }
+
+  const nextLessonQuestion = () => {
+    if (lessonQuestionIndex + 1 >= lessonExercises.length) {
+      setLessonFinished(true)
+      setCompletedLessons((value) => ({
+        ...value,
+        [`${selectedLang}-${activeUnitIndex}-${lessonIndex}`]: true,
+      }))
+      awardXp(20)
+      setLessonFeedback('')
+      return
+    }
+
+    setLessonQuestionIndex((value) => value + 1)
+    setLessonAnswer('')
+    setLessonFeedback('')
+  }
+
+  const exitLesson = () => {
+    setActiveTab('lessons')
+    setLessonIndex(null)
+    setLessonFinished(false)
+  }
+
+  return (
+    <div
+      className="lms-container"
+      style={{
+        '--lang-accent': current.accent,
+        '--lang-accent-dark': current.accentDark,
+        '--brand-blue': '#60a5fa',
+      }}
+    >
+      {/* CHAP TOMONDAGI MENYU */}
+      <aside className="sidebar">
+        <div className="brand-logo">
+          <FlatIcon name="brand" />
+          <span className="brand-name">OSON TIL</span>
+        </div>
+
+        <div className="menu-label">Tillar</div>
+        <div className="menu-list">
+          {Object.keys(courseData).map((key) => (
+            <button
+              key={key}
+              onClick={() => handleLangChange(key)}
+              className={`nav-item ${selectedLang === key ? 'active' : ''}`}
+            >
+              <span>{courseData[key].flag}</span>
+              <span>{courseData[key].name}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="menu-label desktop-only">Bo'limlar</div>
+        <div className="menu-list desktop-only">
+          {sections.map((sec) => (
+            <button
+              key={sec.id}
+              onClick={() => sec.id === 'quiz' ? startQuiz() : setActiveTab(sec.id)}
+              className={`nav-item ${activeTab === sec.id ? 'active' : ''}`}
+            >
+              <FlatIcon name={sec.icon} />
+              <span>{sec.title}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="score-badge">
+          <FlatIcon name="trophy" />
+          Ball: {score}
+        </div>
+
+        <div className="sidebar-footer">
+          <a href="https://github.com" target="_blank" rel="noreferrer">
+            by Zizu
+          </a>
+        </div>
+
+        <button
+          type="button"
+          className="settings-button desktop-settings"
+          onClick={() => setSettingsOpen(true)}
+          aria-label="Sozlamalarni ochish"
+        >
+          <FlatIcon name="settings" />
+          <span>Sozlamalar</span>
+        </button>
+      </aside>
+
+      {/* ASOSIY ISHCHI MAYDON */}
+      <main className={`main-area ${activeTab === 'quiz' ? 'quiz-active' : ''}`}>
+        <header className="page-header">
+          <h1>
+            {current.flag} {current.name}
+          </h1>
+          <div className="header-actions">
+            <div className="theme-switcher" aria-label="Sayt mavzusi">
+              {[
+                ['white', 'Oq'],
+                ['gray', 'Kulrang'],
+                ['dark', 'Qora'],
+              ].map(([themeId, label]) => (
+                <button
+                  key={themeId}
+                  type="button"
+                  className={`theme-btn ${theme === themeId ? 'active' : ''}`}
+                  onClick={() => setTheme(themeId)}
+                  aria-pressed={theme === themeId}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <span className="header-score">
+              <FlatIcon name="trophy" />
+              {score} ball
+            </span>
+          </div>
+        </header>
+
+        {/* Mobil ekranda bo'lim tanlash tugmalari */}
+        <div className="mobile-tabs">
+          {sections.map((sec) => (
+            <button
+              key={sec.id}
+              onClick={() => sec.id === 'quiz' ? startQuiz() : setActiveTab(sec.id)}
+              className={`tab-pill ${activeTab === sec.id ? 'active' : ''}`}
+            >
+              <FlatIcon name={sec.icon} />
+              {sec.title}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="settings-button mobile-settings"
+          onClick={() => setSettingsOpen(true)}
+          aria-label="Sozlamalarni ochish"
+        >
+          <FlatIcon name="settings" />
+        </button>
+
+        {/* 1. DARSLAR BO'LIMI */}
+        {activeTab === 'lessons' && (
+          <>
+            <div className="learning-stats">
+              <div className="learning-stat">
+                <span className="learning-stat-icon">🔥</span>
+                <span><strong>{streak}</strong> streak</span>
+              </div>
+              <div className="learning-stat">
+                <span className="learning-stat-icon">❤️</span>
+                <span><strong>{hearts}</strong> hayot</span>
+              </div>
+              <div className="learning-stat">
+                <span className="learning-stat-icon">⭐</span>
+                <span><strong>{score}</strong> XP</span>
+              </div>
+            </div>
+            <section className="daily-goal" aria-label="Kundalik bosqich">
+              <div className="daily-goal-heading">
+                <div>
+                  <span className="daily-goal-kicker">KUNDALIK BOSQICH</span>
+                  <h3>Bugun 30 XP yig‘ing</h3>
+                </div>
+                <span className="daily-goal-count">{Math.min(dailyXp, 30)} / 30 XP</span>
+              </div>
+              <div className="daily-goal-track">
+                <span style={{ width: `${Math.min((dailyXp / 30) * 100, 100)}%` }} />
+              </div>
+              <div className="daily-steps" aria-label="Kundalik XP bosqichlari">
+                {[10, 20, 30].map((step) => (
+                  <div
+                    key={step}
+                    className={`daily-step ${dailyXp >= step ? 'completed' : ''}`}
+                  >
+                    <span>{dailyXp >= step ? '✓' : step}</span>
+                    <small>{step === 30 ? 'Maqsad' : `${step} XP`}</small>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="course-map" aria-label="Darslar xaritasi">
+              <div className="unit-banner">
+                <button
+                  type="button"
+                  className="unit-back"
+                  aria-label="Orqaga"
+                  onClick={() => setActiveUnitIndex(null)}
+                >
+                  ←
+                </button>
+                <div>
+                  <span>{activeUnitIndex === null ? 'DARS BO‘LIMLARI' : `${activeUnitIndex + 1}-BO‘LIM`}</span>
+                  <h2>
+                    {activeUnitIndex === null
+                      ? 'Bo‘limni tanlang'
+                      : `${current.lessons[activeUnitIndex].title.replace(/^\d+-dars:\s*/, '')} darslari`}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="unit-divider">
+                <span>{current.name}</span>
+              </div>
+
+              {activeUnitIndex === null ? (
+                <div className="unit-grid">
+                  {current.lessons.map((lesson, index) => (
+                    <button
+                      key={lesson.id}
+                      type="button"
+                      className="unit-card"
+                      onClick={() => setActiveUnitIndex(index)}
+                    >
+                      <span className="unit-card-number">{index + 1}</span>
+                      <span className="unit-card-icon">★</span>
+                      <strong>{lesson.title.replace(/^\d+-dars:\s*/, '')}</strong>
+                      <small>{lesson.desc}</small>
+                      <span className="unit-card-action">10 darsni ochish →</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="lesson-path ten-lesson-path">
+                  {unitLessonNames[activeUnitIndex].map((lessonName, index) => {
+                    const completionKey = `${selectedLang}-${activeUnitIndex}-${index}`
+                    const isComplete = completedLessons[completionKey]
+                    const previousComplete = index === 0 || completedLessons[`${selectedLang}-${activeUnitIndex}-${index - 1}`]
+                    const isUnlocked = !lessonLockEnabled || previousComplete
+                    const isCurrent = isUnlocked && !isComplete
+                    return (
+                      <div
+                        key={lessonName}
+                        className={`path-stop stop-${index % 5} ${isComplete ? 'complete' : ''} ${isCurrent ? 'current' : ''} ${isUnlocked ? '' : 'locked'}`}
+                      >
+                        {isCurrent && (
+                          <div className="start-label">
+                            {index === 0 ? 'BOSHLASH' : 'DAVOM ETISH'}
+                            <span />
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          className="lesson-node"
+                          onClick={() => isUnlocked && startLesson(index)}
+                          disabled={!isUnlocked}
+                          aria-label={`${index + 1}-dars: ${lessonName}${isUnlocked ? '' : ' - qulflangan'}`}
+                        >
+                          {isComplete ? '★' : isUnlocked ? '★' : '🔒'}
+                        </button>
+                        <span className="path-stop-title">{index + 1}-dars: {lessonName}</span>
+                        {index < 9 && <div className="path-line" />}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+
+        {activeTab === 'lesson-practice' && lessonIndex !== null && (
+          <section className="lesson-practice" aria-live="polite">
+            <div className="practice-header">
+              <button type="button" className="practice-close" onClick={exitLesson}>×</button>
+              <div className="practice-progress">
+                <span style={{ width: `${((lessonQuestionIndex + 1) / lessonExercises.length) * 100}%` }} />
+              </div>
+              <div className="practice-hearts">❤️ {hearts}</div>
+            </div>
+
+            {lessonFinished ? (
+              <div className="lesson-result">
+                <div className="lesson-result-badge">🏆</div>
+                <h2>Dars tugadi!</h2>
+                <p>Ajoyib ish — o‘qish davom ettirilmoqda.</p>
+                <div className="result-stats">
+                  <span><strong>+20</strong> XP</span>
+                  <span><strong>{streak}</strong> streak</span>
+                </div>
+                <button type="button" className="next-btn" onClick={exitLesson}>
+                  Davom etish
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="practice-copy">
+                  <span className="quiz-kicker">MASHQ {lessonQuestionIndex + 1}/{lessonExercises.length}</span>
+                  <h2>{lessonExercises[lessonQuestionIndex].q}</h2>
+                </div>
+                <div className="lesson-options">
+                  {lessonExercises[lessonQuestionIndex].opts.map((option) => {
+                    const exercise = lessonExercises[lessonQuestionIndex]
+                    const optionState = lessonFeedback
+                      ? option === exercise.ans
+                        ? 'correct'
+                        : option === lessonAnswer
+                          ? 'incorrect'
+                          : 'muted'
+                      : ''
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        className={`lesson-option ${optionState}`}
+                        onClick={() => checkLessonAnswer(option)}
+                        disabled={Boolean(lessonFeedback)}
+                      >
+                        {option}
+                      </button>
+                    )
+                  })}
+                </div>
+                {lessonFeedback && (
+                  <div className={`lesson-feedback ${lessonFeedback}`}>
+                    <strong>{lessonFeedback === 'correct' ? 'To‘g‘ri!' : 'Xato!'}</strong>
+                    {lessonFeedback === 'incorrect' && ` To‘g‘ri javob: ${lessonExercises[lessonQuestionIndex].ans}`}
+                    <button type="button" onClick={nextLessonQuestion}>
+                      Davom etish →
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
+
+        {/* 2. LUG'AT VA OVOZLI O'QISH BO'LIMI */}
+        {activeTab === 'dictionary' && (
+          <>
+            {wordCategories.length > 1 && (
+              <div className="word-category-tabs" aria-label="So‘z bo‘limlari">
+                {wordCategories.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    className={`word-category-btn ${wordCategory === category ? 'active' : ''}`}
+                    onClick={() => setWordCategory(category)}
+                    aria-pressed={wordCategory === category}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="words-grid">
+              {visibleWords.map((item, idx) => (
+                <div key={idx} className="word-card" dir={current.dir}>
+                  <div className="word-main">{item.word}</div>
+                  <div className="word-read">{item.read}</div>
+                  <div className="word-meaning">{item.meaning}</div>
+                  <button
+                    className="audio-btn"
+                    onClick={() => speakWord(item.word, current.voiceCode)}
+                  >
+                    <FlatIcon name="audio" />
+                    Eshitish
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {activeTab === 'notes' && (
+          <section className="notes-section" aria-labelledby="notes-title">
+            <div className="notes-header">
+              <div>
+                <h2 id="notes-title">Mening yondaftarcham</h2>
+                <p>Kerakli so‘zlar, qoidalar va eslatmalaringizni yozib qo‘ying.</p>
+              </div>
+              <span className="notes-saved">Avtomatik saqlanadi</span>
+            </div>
+            <textarea
+              className="notes-input"
+              aria-label="Shaxsiy qaydlar"
+              placeholder="Qaydlaringizni shu yerga yozing..."
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </section>
+        )}
+
+        {settingsOpen && (
+          <div className="settings-overlay" role="presentation" onMouseDown={() => setSettingsOpen(false)}>
+            <section
+              className="settings-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="settings-title"
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+              <div className="settings-header">
+                <div>
+                  <span className="settings-kicker">QURILMA</span>
+                  <h2 id="settings-title">Sozlamalar</h2>
+                </div>
+                <button
+                  type="button"
+                  className="settings-close"
+                  onClick={() => setSettingsOpen(false)}
+                  aria-label="Sozlamalarni yopish"
+                >
+                  ×
+                </button>
+              </div>
+              <div className="settings-row">
+                <div>
+                  <strong>Sayt mavzusi</strong>
+                  <p>Oq, kulrang yoki qora rejimni tanlang.</p>
+                </div>
+                <div className="settings-theme-list">
+                  {[
+                    ['white', 'Oq'],
+                    ['gray', 'Kulrang'],
+                    ['dark', 'Qora'],
+                  ].map(([themeId, label]) => (
+                    <button
+                      key={themeId}
+                      type="button"
+                      className={`settings-theme ${theme === themeId ? 'active' : ''}`}
+                      onClick={() => setTheme(themeId)}
+                      aria-pressed={theme === themeId}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="settings-row">
+                <div>
+                  <strong>Darslarni qulflash</strong>
+                  <p>Ketma-ket ochilish yoki barcha darslar ochiq bo‘lishini tanlang.</p>
+                </div>
+                <button
+                  type="button"
+                  className={`settings-lock-toggle ${lessonLockEnabled ? 'active' : ''}`}
+                  onClick={() => setLessonLockEnabled((value) => !value)}
+                  role="switch"
+                  aria-checked={lessonLockEnabled}
+                >
+                  <span />
+                  {lessonLockEnabled ? 'Qulflangan' : 'Qulfsiz'}
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* 3. INTERAKTIV TEST BO'LIMI */}
+        {activeTab === 'quiz' && (
+          quizFinished ? (
+            <section className="quiz-result" aria-live="polite">
+              <div className="lesson-result-badge">{quizCorrect >= current.quizzes.length ? '🏆' : '⭐'}</div>
+              <h2>Test yakunlandi</h2>
+              <p>
+                {quizCorrect} / {current.quizzes.length} javob to‘g‘ri
+              </p>
+              <div className="result-stats">
+                <span><strong>{quizCorrect * 10}</strong> XP</span>
+                <span><strong>{quizHearts}</strong> hayot</span>
+              </div>
+              <div className="quiz-result-actions">
+                <button type="button" className="next-btn" onClick={startQuiz}>
+                  Qayta ishlash
+                </button>
+                <button type="button" className="practice-close" onClick={() => setActiveTab('lessons')}>
+                  Darslarga qaytish
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section className="quiz-box" aria-labelledby="quiz-question">
+              <div className="quiz-heading">
+                <span className="quiz-kicker">TO‘G‘RI JAVOBNI TANLANG</span>
+                <div className="quiz-status">
+                  <span className="quiz-progress">{qIndex + 1} / {current.quizzes.length}</span>
+                  <span className="quiz-hearts">❤️ {quizHearts}</span>
+                </div>
+              </div>
+              <div className="quiz-progress-track">
+                <span style={{ width: `${((qIndex + 1) / current.quizzes.length) * 100}%` }} />
+              </div>
+              <h2 className="quiz-question" id="quiz-question">
+                <span className="quiz-question-accent">{questionLead}</span>
+                {questionRest.length > 0 && ` ${questionRest.join(' ')}`}
+              </h2>
+              <div className="quiz-options">
+                {activeQuestion.opts.map((opt, i) => {
+                  const isCorrectOption = opt === activeQuestion.ans
+                  const isSelectedOption = opt === selectedAnswer
+                  const optionState = feedback
+                    ? isCorrectOption
+                      ? 'correct'
+                      : isSelectedOption
+                        ? 'incorrect'
+                        : 'muted'
+                    : ''
+
+                  return (
+                    <button
+                      key={i}
+                      className={`quiz-opt ${optionState}`}
+                      onClick={() => checkAnswer(opt)}
+                      disabled={Boolean(feedback)}
+                    >
+                      <span className="quiz-opt-letter">{String.fromCharCode(65 + i)}</span>
+                      {opt}
+                    </button>
+                  )
+                })}
+              </div>
+              {feedback && (
+                <>
+                  <div
+                    className={`quiz-feedback ${selectedAnswer === activeQuestion.ans ? 'correct' : 'incorrect'
+                      }`}
+                    role="status"
+                  >
+                    <FlatIcon
+                      name={selectedAnswer === activeQuestion.ans ? 'correct' : 'incorrect'}
+                    />
+                    {feedback}
+                  </div>
+                  <button className="next-btn" onClick={nextQuestion}>
+                    {qIndex + 1 >= current.quizzes.length || quizHearts === 0
+                      ? 'Natijani ko‘rish'
+                      : 'Keyingi savol →'}
+                  </button>
+                </>
+              )}
+            </section>
+          )
+        )}
+      </main>
+    </div>
+  )
+}
+
+export default App
