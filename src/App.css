@@ -587,6 +587,84 @@ body {
   font-size: 34px;
 }
 
+.activity-gift-button {
+  display: grid;
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.activity-gift-button:not(:disabled) .activity-gift {
+  animation: giftWiggle 1.8s ease-in-out infinite;
+}
+
+.activity-gift-button.opened .activity-gift {
+  animation: giftOpen 0.65s ease-out both;
+}
+
+.activity-gift-button:disabled {
+  cursor: default;
+}
+
+.activity-gift-button .activity-gift {
+  grid-row: auto;
+  line-height: 1;
+}
+
+.activity-gift-reward {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -8px 0 16px;
+  padding: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.activity-gift-reward-avatar {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--profile-frame-gradient);
+  background-size: 300% 300%;
+  animation: profileRewardGradient 3s ease infinite;
+}
+
+.activity-gift-reward-avatar img {
+  width: 100%;
+  height: 100%;
+  border: 2px solid #1e293b;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.activity-gift-reward strong,
+.activity-gift-reward small {
+  display: block;
+}
+
+.activity-gift-reward strong {
+  font-weight: 800;
+}
+
+.activity-gift-reward small {
+  margin-top: 3px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
 .daily-activity-summary strong {
   color: #f8fafc;
   font-size: 20px;
@@ -3241,12 +3319,36 @@ body {
   box-shadow: 0 0 0 4px #1b2534, 0 0 14px rgba(250, 204, 21, 0.42), 0 12px 24px rgba(15, 23, 42, 0.2);
 }
 
+.profile-avatar.reward-frame {
+  border-color: transparent;
+  background: var(--profile-frame-gradient);
+  background-size: 300% 300%;
+  animation: profileRewardGradient 3s ease infinite;
+}
+
 .profile-avatar-face {
   width: 82px;
   height: 82px;
   object-fit: cover;
   border-radius: 50%;
   background: linear-gradient(145deg, #172033, #3b4c64);
+}
+
+@keyframes profileRewardGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes giftWiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(-8deg) scale(1.12); }
+}
+
+@keyframes giftOpen {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.45) rotate(12deg); }
+  100% { transform: scale(1); }
 }
 
 .profile-status {

@@ -375,6 +375,19 @@ const unitLessonNames = {
   ],
 }
 
+const profileFrames = [
+  { id: 1, name: 'Instagram', gradient: 'linear-gradient(135deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5)' },
+  { id: 2, name: 'Okean', gradient: 'linear-gradient(135deg, #67e8f9, #2563eb, #7c3aed)' },
+  { id: 3, name: 'Quyosh botishi', gradient: 'linear-gradient(135deg, #facc15, #f97316, #ec4899)' },
+  { id: 4, name: 'Zumrad', gradient: 'linear-gradient(135deg, #a3e635, #10b981, #0f766e)' },
+  { id: 5, name: 'Aurora', gradient: 'linear-gradient(135deg, #22d3ee, #8b5cf6, #f472b6)' },
+  { id: 6, name: 'Olov', gradient: 'linear-gradient(135deg, #fef08a, #f97316, #dc2626)' },
+  { id: 7, name: 'Muz', gradient: 'linear-gradient(135deg, #e0f2fe, #38bdf8, #6366f1)' },
+  { id: 8, name: 'Konfet', gradient: 'linear-gradient(135deg, #f0abfc, #ec4899, #8b5cf6)' },
+  { id: 9, name: 'Bahor', gradient: 'linear-gradient(135deg, #4ade80, #facc15, #fb7185)' },
+  { id: 10, name: 'Kamalak', gradient: 'linear-gradient(135deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #8b5cf6)' },
+]
+
 const flatIconArt = {
   brand: (
     <>
@@ -583,6 +596,75 @@ const optimizeProfileImage = (file) => new Promise((resolve, reject) => {
   image.src = imageUrl
 })
 
+const shuffleItems = (items) => {
+  const shuffledItems = [...items]
+  for (let index = shuffledItems.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    const item = shuffledItems[index]
+    shuffledItems[index] = shuffledItems[randomIndex]
+    shuffledItems[randomIndex] = item
+  }
+
+  return shuffledItems
+}
+
+const shuffleQuizQuestions = (questions, previousFirstQuestion) => {
+  const shuffledQuestions = shuffleItems(questions)
+  if (shuffledQuestions.length > 1 && shuffledQuestions[0].q === previousFirstQuestion) {
+    const firstQuestion = shuffledQuestions[0]
+    shuffledQuestions[0] = shuffledQuestions[1]
+    shuffledQuestions[1] = firstQuestion
+  }
+
+  return shuffledQuestions
+}
+
+const selectQuizWords = (words, usedIndices, questionCount) => {
+  const indexedWords = words.map((word, index) => ({ word, index }))
+  const used = new Set(usedIndices)
+  const unusedWords = shuffleItems(indexedWords.filter(({ index }) => !used.has(index)))
+  const selectedFresh = unusedWords.slice(0, questionCount)
+  const selectedIndices = new Set(selectedFresh.map(({ index }) => index))
+  const refillWords = shuffleItems(indexedWords.filter(({ index }) => !selectedIndices.has(index)))
+  const selectedWords = [
+    ...selectedFresh,
+    ...refillWords.slice(0, questionCount - selectedFresh.length),
+  ]
+  const nextUsedIndices = new Set([...used, ...selectedFresh.map(({ index }) => index)])
+
+  return {
+    selectedWords,
+    nextUsedIndices: nextUsedIndices.size >= indexedWords.length ? [] : [...nextUsedIndices],
+  }
+}
+
+const makeWordQuizQuestion = (word, questionType, language) => {
+  const questionForms = {
+    ar: [
+      { q: `«${word.word}» so‘zining o‘zbekcha ma’nosi qaysi?`, opts: [word.meaning], ans: word.meaning },
+      { q: `«${word.meaning}» arab tilida qanday yoziladi?`, opts: [word.word], ans: word.word },
+      { q: `«${word.read}» o‘qilishiga mos arabcha so‘zni tanlang.`, opts: [word.word], ans: word.word },
+    ],
+    en: [
+      { q: `«${word.word}» inglizcha so‘zining ma’nosi nima?`, opts: [word.meaning], ans: word.meaning },
+      { q: `«${word.meaning}» ingliz tilida qanday aytiladi?`, opts: [word.word], ans: word.word },
+      { q: `«${word.word}» so‘zining talaffuzini tanlang.`, opts: [word.read], ans: word.read },
+    ],
+    ru: [
+      { q: `«${word.word}» ruscha so‘zining o‘zbekcha ma’nosi qaysi?`, opts: [word.meaning], ans: word.meaning },
+      { q: `«${word.meaning}» rus tilida qanday yoziladi?`, opts: [word.word], ans: word.word },
+      { q: `«${word.read}» talaffuziga mos ruscha so‘zni tanlang.`, opts: [word.word], ans: word.word },
+    ],
+    uz: [
+      { q: `«${word.word}» so‘zining izohi qaysi?`, opts: [word.meaning], ans: word.meaning },
+      { q: `«${word.meaning}» qaysi o‘zbekcha so‘zga mos?`, opts: [word.word], ans: word.word },
+      { q: `«${word.word}» so‘zining yozilishini tanlang.`, opts: [word.word], ans: word.word },
+    ],
+  }
+
+  return questionForms[language][questionType]
+}
+
 function App() {
   const [selectedLang, setSelectedLang] = useState('ar')
   const quizAudioContextRef = useRef(null)
@@ -596,6 +678,7 @@ function App() {
   })
   const [score, setScore] = useState(() => Number(localStorage.getItem('osontil_score')) || 0)
   const [qIndex, setQIndex] = useState(0)
+  const [quizQuestions, setQuizQuestions] = useState([])
   const [feedback, setFeedback] = useState('')
   const [selectedAnswer, setSelectedAnswer] = useState('')
   const [notes, setNotes] = useState(() => localStorage.getItem('osontil_notes') || '')
@@ -616,6 +699,13 @@ function App() {
   const profileImageInputRef = useRef(null)
   const [profileImage, setProfileImage] = useState(() =>
     localStorage.getItem('osontil_profile_image') || ''
+  )
+  const [profileFrameId, setProfileFrameId] = useState(() => {
+    const savedFrameId = Number(localStorage.getItem('osontil_profile_frame'))
+    return profileFrames.some((frame) => frame.id === savedFrameId) ? savedFrameId : 0
+  })
+  const [dailyGiftOpenedDate, setDailyGiftOpenedDate] = useState(() =>
+    localStorage.getItem('osontil_daily_gift_opened_date') || ''
   )
   const [profileImageError, setProfileImageError] = useState('')
   const [profileName, setProfileName] = useState(() =>
@@ -747,6 +837,14 @@ function App() {
   }, [profileImage])
 
   useEffect(() => {
+    localStorage.setItem('osontil_profile_frame', String(profileFrameId))
+  }, [profileFrameId])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_daily_gift_opened_date', dailyGiftOpenedDate)
+  }, [dailyGiftOpenedDate])
+
+  useEffect(() => {
     localStorage.setItem('osontil_last_lesson_date', lastLessonDate)
   }, [lastLessonDate])
 
@@ -763,7 +861,9 @@ function App() {
   }, [])
 
   const current = courseData[selectedLang]
-  const activeQuestion = current.quizzes[qIndex]
+  const selectedProfileFrame = profileFrames.find((frame) => frame.id === profileFrameId)
+  const quizQuestionCount = quizQuestions.length || current.quizzes.length
+  const activeQuestion = quizQuestions[qIndex] || current.quizzes[qIndex]
   const getFourQuizOptions = (question) => {
     const options = [...new Set([...question.opts, question.ans])].slice(0, 4)
     const fields = ['word', 'read', 'meaning']
@@ -878,6 +978,7 @@ function App() {
   const handleLangChange = (id) => {
     setSelectedLang(id)
     setDictionaryAudioNotice('')
+    setQuizQuestions([])
     setQIndex(0)
     setFeedback('')
     setSelectedAnswer('')
@@ -889,6 +990,29 @@ function App() {
   }
 
   const startQuiz = () => {
+    const historyKey = `osontil_seen_quiz_words_${selectedLang}`
+    let usedIndices = []
+    try {
+      const savedIndices = JSON.parse(localStorage.getItem(historyKey) || '[]')
+      if (Array.isArray(savedIndices)) {
+        usedIndices = savedIndices.filter((index) =>
+          Number.isInteger(index) && index >= 0 && index < current.words.length
+        )
+      }
+    } catch {
+      usedIndices = []
+    }
+
+    const { selectedWords, nextUsedIndices } = selectQuizWords(
+      current.words,
+      usedIndices,
+      current.quizzes.length,
+    )
+    localStorage.setItem(historyKey, JSON.stringify(nextUsedIndices))
+    const questions = selectedWords.map(({ word }, index) =>
+      makeWordQuizQuestion(word, index % 3, selectedLang)
+    )
+    setQuizQuestions(shuffleQuizQuestions(questions, quizQuestions[0]?.q))
     setQIndex(0)
     setFeedback('')
     setSelectedAnswer('')
@@ -916,7 +1040,7 @@ function App() {
 
   const checkAnswer = (opt) => {
     if (feedback) return
-    const correctAns = current.quizzes[qIndex].ans
+    const correctAns = activeQuestion.ans
     const isCorrect = opt === correctAns
     setSelectedAnswer(opt)
     playQuizSound(isCorrect, quizSoundEnabled, quizAudioContextRef)
@@ -933,7 +1057,7 @@ function App() {
   }
 
   const nextQuestion = () => {
-    if (qIndex + 1 >= current.quizzes.length || quizHearts === 0) {
+    if (qIndex + 1 >= quizQuestionCount || quizHearts === 0) {
       setQuizFinished(true)
       setFeedback('')
       setSelectedAnswer('')
@@ -941,20 +1065,19 @@ function App() {
     }
     setFeedback('')
     setSelectedAnswer('')
-    setQIndex((prev) => (prev + 1) % current.quizzes.length)
+    setQIndex((prev) => prev + 1)
   }
 
   const sectionIndex = Math.min(activeUnitIndex ?? 0, Object.keys(unitLessonNames).length - 1)
-  const lessonWord = lessonIndex !== null
-    ? current.words[sectionIndex * unitLessonNames[sectionIndex].length + lessonIndex]
-    : null
-  const lessonExercises = lessonWord
-    ? [
-      { q: `«${lessonWord.word}» so‘zining ma’nosi nima?`, opts: [lessonWord.meaning], ans: lessonWord.meaning },
-      { q: `«${lessonWord.meaning}» ma’nosini qaysi so‘z bildiradi?`, opts: [lessonWord.word], ans: lessonWord.word },
-      { q: `«${lessonWord.word}» qanday o‘qiladi?`, opts: [lessonWord.read], ans: lessonWord.read },
-    ]
+  const lessonStartIndex = sectionIndex * unitLessonNames[sectionIndex].length + (lessonIndex ?? 0)
+  const lessonWords = lessonIndex !== null
+    ? Array.from({ length: 3 }, (_, offset) =>
+      current.words[(lessonStartIndex * 3 + offset) % current.words.length]
+    )
     : []
+  const lessonExercises = lessonWords.map((word, index) =>
+    makeWordQuizQuestion(word, index, selectedLang)
+  )
   const startProfileEditing = () => {
     setProfileDraftName(profileName)
     setProfileDraftTagline(profileTagline)
@@ -1049,6 +1172,15 @@ function App() {
     setActiveTab('lessons')
     setLessonIndex(null)
     setLessonFinished(false)
+  }
+
+  const openDailyGift = () => {
+    if (dailyGiftOpenedDate === today) return
+
+    const availableFrames = profileFrames.filter((frame) => frame.id !== profileFrameId)
+    const reward = availableFrames[Math.floor(Math.random() * availableFrames.length)]
+    setProfileFrameId(reward.id)
+    setDailyGiftOpenedDate(today)
   }
 
   const getAssistantReply = (question) => {
@@ -1559,7 +1691,8 @@ function App() {
             <div className={`profile-identity ${profileEditing ? 'editing' : ''}`}>
               <button
                 type="button"
-                className={`profile-avatar ${lastLessonDate === today ? 'active' : 'inactive'}`}
+                className={`profile-avatar ${lastLessonDate === today ? 'active' : 'inactive'} ${selectedProfileFrame ? 'reward-frame' : ''}`}
+                style={selectedProfileFrame ? { '--profile-frame-gradient': selectedProfileFrame.gradient } : undefined}
                 onClick={() => profileImageInputRef.current?.click()}
                 aria-label="Galereyadan profil rasmi tanlash"
                 title="Rasm tanlash"
@@ -1948,11 +2081,35 @@ function App() {
                   <small>Ketma-ket kun</small>
                 </div>
                 <div>
-                  <span className="activity-gift">🎁</span>
+                  <button
+                    type="button"
+                    className={`activity-gift-button ${dailyGiftOpenedDate === today ? 'opened' : ''}`}
+                    onClick={openDailyGift}
+                    disabled={dailyGiftOpenedDate === today}
+                    aria-label={dailyGiftOpenedDate === today ? 'Bugungi sovg‘a ochilgan' : 'Bugungi sovg‘ani ochish'}
+                    title={dailyGiftOpenedDate === today ? 'Sovg‘a bugun ochilgan' : 'Sovg‘ani ochish'}
+                  >
+                    <span className="activity-gift">{dailyGiftOpenedDate === today ? '🎉' : '🎁'}</span>
+                  </button>
                   <strong>+{dailyXp} XP</strong>
-                  <small>Bugungi mukofot</small>
+                  <small>{dailyGiftOpenedDate === today ? 'Ramka olindi' : 'Sovg‘ani oching'}</small>
                 </div>
               </div>
+
+              {dailyGiftOpenedDate === today && selectedProfileFrame && (
+                <div className="activity-gift-reward" role="status">
+                  <span
+                    className="activity-gift-reward-avatar"
+                    style={{ '--profile-frame-gradient': selectedProfileFrame.gradient }}
+                  >
+                    <img src={profileImage || lingvoAiImage} alt="" />
+                  </span>
+                  <span>
+                    <strong>{selectedProfileFrame.name} ramkasi ochildi!</strong>
+                    <small>Profil avataringizga qo‘shildi</small>
+                  </span>
+                </div>
+              )}
 
               <div className="daily-activity-week">
                 {activityWeek.map((item) => (
@@ -2077,10 +2234,10 @@ function App() {
         {activeTab === 'quiz' && (
           quizFinished ? (
             <section className="quiz-result" aria-live="polite">
-              <div className="lesson-result-badge">{quizCorrect >= current.quizzes.length ? '🏆' : '⭐'}</div>
+              <div className="lesson-result-badge">{quizCorrect >= quizQuestionCount ? '🏆' : '⭐'}</div>
               <h2>Test yakunlandi</h2>
               <p>
-                {quizCorrect} / {current.quizzes.length} javob to‘g‘ri
+                {quizCorrect} / {quizQuestionCount} javob to‘g‘ri
               </p>
               <div className="result-stats">
                 <span><strong>{quizCorrect * 10}</strong> XP</span>
@@ -2100,12 +2257,12 @@ function App() {
               <div className="quiz-heading">
                 <span className="quiz-kicker">TO‘G‘RI JAVOBNI TANLANG</span>
                 <div className="quiz-status">
-                  <span className="quiz-progress">{qIndex + 1} / {current.quizzes.length}</span>
+                  <span className="quiz-progress">{qIndex + 1} / {quizQuestionCount}</span>
                   <span className="quiz-hearts">❤️ {quizHearts} jon</span>
                 </div>
               </div>
               <div className="quiz-progress-track">
-                <span style={{ width: `${((qIndex + 1) / current.quizzes.length) * 100}%` }} />
+                <span style={{ width: `${((qIndex + 1) / quizQuestionCount) * 100}%` }} />
               </div>
               <h2 className="quiz-question" id="quiz-question">
                 <span className="quiz-question-accent">{questionLead}</span>
@@ -2153,7 +2310,7 @@ function App() {
                     </span>
                   </div>
                   <button className="next-btn" onClick={nextQuestion}>
-                    {qIndex + 1 >= current.quizzes.length || quizHearts === 0
+                    {qIndex + 1 >= quizQuestionCount || quizHearts === 0
                       ? 'Natijani ko‘rish'
                       : 'Keyingi savol →'}
                   </button>
