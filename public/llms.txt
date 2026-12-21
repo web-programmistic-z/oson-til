@@ -12,4 +12,4 @@ Oson Til - arab, ingliz, rus va o‘zbek tillarini interaktiv mashqlar, lug‘at
 - Oq, kulrang va qora mavzular
 
 ## Rasmiy sayt
-https://osontil-vercel.app/
+https://osontil.vercel.app/
