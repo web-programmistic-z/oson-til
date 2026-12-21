@@ -40,6 +40,16 @@ const courseData = {
       { category: 'Tabiat', word: 'زَهْرَةٌ', read: 'Zahratun', meaning: 'Gul' },
       { category: 'Tabiat', word: 'خَرِيطَةٌ', read: 'Khariitatun', meaning: 'Xarita' },
       { category: 'Umumiy', word: 'عَدَدٌ', read: 'Adadun', meaning: 'Son' },
+      { category: 'Tabiat', word: 'مَطَرٌ', read: 'Matarun', meaning: 'Yomg‘ir' },
+      { category: 'Tabiat', word: 'جَبَلٌ', read: 'Jabalun', meaning: 'Tog‘' },
+      { category: 'Ovqat', word: 'سَمَكٌ', read: 'Samakun', meaning: 'Baliq' },
+      { category: 'Uy', word: 'كُرْسِيٌّ', read: 'Kursiyyun', meaning: 'Stul' },
+      { category: 'Tabiat', word: 'حَدِيقَةٌ', read: 'Hadiiqatun', meaning: 'Bog‘' },
+      { category: 'Tabiat', word: 'بَحْرٌ', read: 'Bahrun', meaning: 'Dengiz' },
+      { category: 'Tabiat', word: 'نَجْمٌ', read: 'Najmun', meaning: 'Yulduz' },
+      { category: 'Umumiy', word: 'أَخٌ', read: 'Akhun', meaning: 'Aka-uka' },
+      { category: 'Umumiy', word: 'أُخْتٌ', read: 'Ukhtun', meaning: 'Opa-singil' },
+      { category: 'Uy', word: 'مِفْتَاحٌ', read: 'Miftaahun', meaning: 'Kalit' },
     ],
     quizzes: [
       { q: '«شُكْرًا» so‘zining tarjimasi qaysi?', opts: ['Salom', 'Rahmat', 'Kitob'], ans: 'Rahmat' },
@@ -96,6 +106,16 @@ const courseData = {
       { category: 'Tabiat', word: 'Flower', read: 'Flauor', meaning: 'Gul' },
       { category: 'Tabiat', word: 'Tree', read: 'Tri', meaning: 'Daraxt' },
       { category: 'Tabiat', word: 'Sky', read: 'Skay', meaning: 'Osmon' },
+      { category: 'Tabiat', word: 'Rain', read: 'Reyn', meaning: 'Yomg‘ir' },
+      { category: 'Tabiat', word: 'Mountain', read: 'Mauntin', meaning: 'Tog‘' },
+      { category: 'Uy', word: 'Chair', read: 'Cher', meaning: 'Stul' },
+      { category: 'Tabiat', word: 'Garden', read: 'Garden', meaning: 'Bog‘' },
+      { category: 'Ovqat', word: 'Fish', read: 'Fish', meaning: 'Baliq' },
+      { category: 'Tabiat', word: 'Sea', read: 'Sii', meaning: 'Dengiz' },
+      { category: 'Tabiat', word: 'Star', read: 'Star', meaning: 'Yulduz' },
+      { category: 'Umumiy', word: 'Brother', read: 'Brader', meaning: 'Aka-uka' },
+      { category: 'Umumiy', word: 'Sister', read: 'Sister', meaning: 'Opa-singil' },
+      { category: 'Uy', word: 'Key', read: 'Kii', meaning: 'Kalit' },
     ],
     quizzes: [
       { q: '«Knowledge» so‘zining ma’nosi nima?', opts: ['Kitob', 'Bilim', 'Maktab'], ans: 'Bilim' },
@@ -152,6 +172,16 @@ const courseData = {
       { category: 'Tabiat', word: 'Цветок', read: 'Tsvetok', meaning: 'Gul' },
       { category: 'Tabiat', word: 'Дерево', read: 'Derevo', meaning: 'Daraxt' },
       { category: 'Tabiat', word: 'Небо', read: 'Nebo', meaning: 'Osmon' },
+      { category: 'Tabiat', word: 'Дождь', read: 'Dozhd', meaning: 'Yomg‘ir' },
+      { category: 'Tabiat', word: 'Гора', read: 'Gora', meaning: 'Tog‘' },
+      { category: 'Uy', word: 'Стул', read: 'Stul', meaning: 'Stul' },
+      { category: 'Tabiat', word: 'Сад', read: 'Sad', meaning: 'Bog‘' },
+      { category: 'Ovqat', word: 'Рыба', read: 'Ryba', meaning: 'Baliq' },
+      { category: 'Tabiat', word: 'Море', read: 'More', meaning: 'Dengiz' },
+      { category: 'Tabiat', word: 'Звезда', read: 'Zvezda', meaning: 'Yulduz' },
+      { category: 'Umumiy', word: 'Брат', read: 'Brat', meaning: 'Aka-uka' },
+      { category: 'Umumiy', word: 'Сестра', read: 'Sestra', meaning: 'Opa-singil' },
+      { category: 'Uy', word: 'Ключ', read: 'Klyuch', meaning: 'Kalit' },
     ],
     quizzes: [
       { q: '«Книга» so‘zi o‘zbek tilida nima degani?', opts: ['Dars', 'Kitob', 'Salom'], ans: 'Kitob' },
@@ -178,15 +208,25 @@ const courseData = {
       { id: 3, title: '3-dars: Nutq madaniyati', desc: 'To‘g‘ri talaffuz va adabiy til me’yorlari.' },
     ],
     words: [
-      { word: 'O‘zbekiston', read: "O'zbekiston", meaning: 'Vatanimiz' },
-      { word: 'Ma’rifat', read: "Ma'rifat", meaning: 'Bilim va ziyo' },
-      { word: 'G‘alaba', read: "G'alaba", meaning: 'Zafar' },
+      { word: 'O‘zbekiston', read: 'O‘zbekiston', meaning: 'Vatanimiz' },
+      { word: 'Ma’rifat', read: 'Ma’rifat', meaning: 'Bilim va ziyo' },
+      { word: 'G‘alaba', read: 'G‘alaba', meaning: 'Zafar' },
       { word: 'Kitobxon', read: 'Kitobxon', meaning: 'Kitob o‘quvchi' },
       { word: 'Suv', read: 'Suv', meaning: 'Ichimlik' },
       { word: 'Uy', read: 'Uy', meaning: 'Yashash joyi' },
-      { word: 'Do‘st', read: "Do'st", meaning: 'Yaqin inson' },
+      { word: 'Do‘st', read: 'Do‘st', meaning: 'Yaqin inson' },
       { word: 'Maktab', read: 'Maktab', meaning: 'Ta’lim maskani' },
       { word: 'Ovqat', read: 'Ovqat', meaning: 'Taom' },
+      { word: 'Yomg‘ir', read: 'Yomg‘ir', meaning: 'Bulutlardan yog‘adigan suv' },
+      { word: 'Tog‘', read: 'Tog‘', meaning: 'Baland tabiiy qir' },
+      { word: 'Baliq', read: 'Baliq', meaning: 'Suvda yashaydigan jonivor' },
+      { word: 'Bog‘', read: 'Bog‘', meaning: 'Mevali daraxtlar ekilgan joy' },
+      { word: 'Stul', read: 'Stul', meaning: 'O‘tirish uchun jihoz' },
+      { word: 'Dengiz', read: 'Dengiz', meaning: 'Katta sho‘r suv havzasi' },
+      { word: 'Yulduz', read: 'Yulduz', meaning: 'Osmonda yorug‘ ko‘rinadigan osmon jismi' },
+      { word: 'Aka', read: 'Aka', meaning: 'O‘zidan katta erkak tug‘ishgan' },
+      { word: 'Opa', read: 'Opa', meaning: 'O‘zidan katta ayol tug‘ishgan' },
+      { word: 'Kalit', read: 'Kalit', meaning: 'Qulfni ochadigan asbob' },
     ],
     quizzes: [
       { q: 'Qaysi so‘z imlo jihatdan to‘g‘ri yozilgan?', opts: ["O'zbekiston", 'O‘zbekiston', 'Ozbekiston'], ans: 'O‘zbekiston' },
@@ -395,6 +435,9 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [assistantInput, setAssistantInput] = useState('')
+  const [assistantHelp, setAssistantHelp] = useState(null)
+  const [assistantLoading, setAssistantLoading] = useState(false)
+  const [showScrollTop, setShowScrollTop] = useState(false)
   const [assistantMessages, setAssistantMessages] = useState([
     {
       role: 'assistant',
@@ -456,6 +499,13 @@ function App() {
   useEffect(() => {
     localStorage.setItem('osontil_quiz_sound', quizSoundEnabled ? 'true' : 'false')
   }, [quizSoundEnabled])
+
+  useEffect(() => {
+    const updateScrollTopVisibility = () => setShowScrollTop(window.scrollY > 240)
+    updateScrollTopVisibility()
+    window.addEventListener('scroll', updateScrollTopVisibility, { passive: true })
+    return () => window.removeEventListener('scroll', updateScrollTopVisibility)
+  }, [])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIntroVisible(false), 3000)
@@ -697,6 +747,44 @@ function App() {
   const getAssistantReply = (question) => {
     const query = question.toLocaleLowerCase()
 
+    if (/qanday|qanaqa|qanqa|how/.test(query)) {
+      const helpTopics = [
+        {
+          match: /sozlama|settings|mavzu|theme/,
+          action: 'settings',
+          guide: 'O‘ng yuqoridagi ⚙️ tugmasini bosing. Sozlamalarda mavzu, dars qulfi va test ovozini o‘zgartirasiz.',
+        },
+        {
+          match: /lug'at|lug‘at|lugat|dictionary|tarjima|so'z|soz/,
+          action: 'dictionary',
+          guide: 'Yuqoridagi “Lug‘at” bo‘limini oching. Kerakli tilni tanlab, so‘z ma’nosi va talaffuzini ko‘ring.',
+        },
+        {
+          match: /test|quiz/,
+          action: 'quiz',
+          guide: '“Testlar” bo‘limiga o‘ting va to‘g‘ri javobni tanlang. Har bir to‘g‘ri javob ball beradi.',
+        },
+        {
+          match: /qayd|eslatma|yondaftarcha|note/,
+          action: 'notes',
+          guide: '“Yondaftarcha” bo‘limini ochib, qaydlaringizni yozing. Ular avtomatik saqlanadi.',
+        },
+        {
+          match: /dars|lesson/,
+          action: 'lessons',
+          guide: '“Darslar” bo‘limini tanlang, so‘ng kerakli bo‘lim kartasini bosing.',
+        },
+      ]
+      const helpTopic = helpTopics.find((topic) => topic.match.test(query))
+      setAssistantHelp(helpTopic || {
+        action: null,
+        guide: 'O‘ngdagi robot yordamchisidan foydalanib, saytdagi darslar, lug‘at, testlar, qaydlar yoki sozlamalar haqida so‘rashingiz mumkin.',
+      })
+      return 'Qaysi usul qulay? Men kerakli bo‘limni o‘zim ochib beraman yoki qadam-baqadam o‘rgataman.'
+    }
+
+    setAssistantHelp(null)
+
     if (/sozlama|settings|mavzu|theme/.test(query)) {
       setSettingsOpen(true)
       return 'Sozlamalarni ochdim. Bu yerdan sayt mavzusini, darslar qulflanishini va test ovozini o‘zgartirishingiz mumkin.'
@@ -748,18 +836,164 @@ function App() {
     return 'Men Oson Til saytidan foydalanishda yordam beraman: darslar, lug‘at, testlar, yondaftarcha va sozlamalar haqida so‘rashingiz mumkin. Masalan, “kitob tarjimasi” yoki “testlarni och”.'
   }
 
-  const sendAssistantMessage = (event) => {
+  const chooseAssistantHelp = (choice) => {
+    if (!assistantHelp) return
+
+    if (choice === 'open') {
+      switch (assistantHelp.action) {
+        case 'settings':
+          setSettingsOpen(true)
+          break
+        case 'dictionary':
+          setWordCategory('Barchasi')
+          setActiveTab('dictionary')
+          break
+        case 'quiz':
+          startQuiz()
+          break
+        case 'notes':
+          setActiveTab('notes')
+          break
+        case 'lessons':
+          setActiveTab('lessons')
+          break
+        default:
+          break
+      }
+    }
+
+    const reply = choice === 'guide'
+      ? assistantHelp.guide
+      : assistantHelp.action
+        ? 'Kerakli bo‘limni ochdim. Endi davom etishingiz mumkin.'
+        : 'Qaysi bo‘limni ochay: darslar, lug‘at, testlar, yondaftarcha yoki sozlamalar?'
+    setAssistantMessages((messages) => [...messages, { role: 'assistant', text: reply }])
+    setAssistantHelp(null)
+  }
+
+  const findDictionaryTranslation = (question) => {
+    const query = question.toLocaleLowerCase()
+    const courses = [current, ...Object.values(courseData).filter((course) => course !== current)]
+    const match = courses
+      .flatMap((course) => course.words)
+      .find((item) =>
+        [item.word, item.read, item.meaning].some((value) =>
+          value.length > 1 && query.includes(value.toLocaleLowerCase())
+        )
+      )
+
+    return match ? `${match.word} (${match.read}) — ${match.meaning}.` : null
+  }
+
+  const translateWithMyMemory = async (question) => {
+    const query = question.toLocaleLowerCase()
+    const isArabic = /[\u0600-\u06FF]/.test(question)
+    const isCyrillic = /[\u0400-\u04FF]/.test(question)
+    const sourceHint = query.match(/(?:from\s+)?(ingliz(?:cha)?|english|rus(?:cha)?|russian|arab(?:cha)?|arabic|o['‘’ʻ]?zbek(?:cha)?|uzbek)(?:\s+tili)?dan/)
+    const hintedSource = sourceHint?.[1]
+    let sourceLanguage = hintedSource
+      ? /ingliz|english/.test(hintedSource) ? 'en'
+        : /rus|russian/.test(hintedSource) ? 'ru'
+          : /arab/.test(hintedSource) ? 'ar' : 'uz'
+      : isArabic ? 'ar'
+        : isCyrillic ? 'ru'
+          : selectedLang === 'ar' || selectedLang === 'uz' ? 'en' : selectedLang
+
+    const targetLanguage = /ingliz(?:cha)?ga|ingliz\s+tiliga|to\s+english|into\s+english|english\s+to/.test(query) ? 'en'
+      : /rus(?:cha)?ga|rus\s+tiliga|to\s+russian|into\s+russian/.test(query) ? 'ru'
+        : /arab(?:cha)?ga|arab\s+tiliga|to\s+arabic|into\s+arabic/.test(query) ? 'ar'
+          : /o['‘’ʻ]?zbek(?:cha)?ga|o['‘’ʻ]?zbek\s+tiliga|to\s+uzbek|into\s+uzbek/.test(query) ? 'uz'
+            : sourceLanguage === 'uz' ? (selectedLang === 'uz' ? 'en' : selectedLang) : 'uz'
+
+    if (sourceLanguage === targetLanguage) {
+      sourceLanguage = targetLanguage === 'uz' ? (selectedLang === 'uz' ? 'en' : selectedLang) : 'uz'
+    }
+
+    const translationText = question
+      .replace(/(?:tarjimasini|tarjimasi|tarjima|translate|translation|meaning|ma['‘’ʻ]?nosi|nimani anglatadi|nima degani|nima|degani|qil(?:ib)?|ber|so['‘’ʻ]?zining|so['‘’ʻ]?zi|word|what does|what is|please|iltimos)/gi, ' ')
+      .replace(/(?:from|into|to|ingliz(?:cha)?|english|rus(?:cha)?|russian|arab(?:cha)?|arabic|o['‘’ʻ]?zbek(?:cha)?|uzbek)(?:ga|dan)?|tilidan|tiliga|tili/gi, ' ')
+      .replace(/[?!.,:;"“”]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+
+    if (!translationText) {
+      throw new Error('Tarjima qilinadigan so‘z yoki jumlani yozing.')
+    }
+
+    if (new TextEncoder().encode(translationText).length > 500) {
+      throw new Error('MyMemory bitta so‘rovda 500 baytgacha tarjima qiladi.')
+    }
+
+    const params = new URLSearchParams({
+      q: translationText,
+      langpair: `${sourceLanguage}|${targetLanguage}`,
+    })
+    const response = await fetch(`https://api.mymemory.translated.net/get?${params.toString()}`)
+    if (!response.ok) {
+      throw new Error('MyMemory xizmatiga ulanib bo‘lmadi. Internetni tekshirib qayta urinib ko‘ring.')
+    }
+
+    const result = await response.json()
+    if (result.quotaFinished) {
+      throw new Error('MyMemory bepul kunlik 5 000 belgilik limit tugadi.')
+    }
+    if (result.responseStatus !== 200 || !result.responseData?.translatedText) {
+      throw new Error('Bu so‘z uchun tarjima topilmadi.')
+    }
+
+    const translatedText = result.responseData.translatedText.trim()
+    if (translatedText.toLocaleLowerCase() === translationText.toLocaleLowerCase()) {
+      throw new Error('MyMemory bu so‘z uchun mos tarjima topmadi.')
+    }
+
+    return `${translationText} — ${translatedText}`
+  }
+
+  const sendAssistantMessage = async (event) => {
     event.preventDefault()
     const question = assistantInput.trim()
     if (!question) return
 
+    setAssistantInput('')
+    setAssistantHelp(null)
+    const userMessage = { role: 'user', text: question }
+
+    if (/tarjima|translate|translation|meaning|ma['‘’ʻ]?nosi|nima degani/.test(question.toLocaleLowerCase())
+      && !/qanday|qanaqa|qanqa|how/.test(question.toLocaleLowerCase())
+    ) {
+      setAssistantMessages((messages) => [...messages, userMessage])
+      const targetIsExplicit = /ingliz(?:cha)?ga|ingliz\s+tiliga|to\s+english|into\s+english|english\s+to|rus(?:cha)?ga|rus\s+tiliga|to\s+russian|into\s+russian|arab(?:cha)?ga|arab\s+tiliga|to\s+arabic|into\s+arabic/.test(question.toLocaleLowerCase())
+      const localTranslation = targetIsExplicit ? null : findDictionaryTranslation(question)
+      if (localTranslation) {
+        setAssistantMessages((messages) => [
+          ...messages,
+          { role: 'assistant', text: localTranslation },
+        ])
+        return
+      }
+
+      setAssistantLoading(true)
+      try {
+        const translation = await translateWithMyMemory(question)
+        setAssistantMessages((messages) => [...messages, { role: 'assistant', text: translation }])
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : 'Noma’lum xatolik yuz berdi.'
+        setAssistantMessages((messages) => [
+          ...messages,
+          { role: 'assistant', text: `Tarjima bajarilmadi: ${reason}` },
+        ])
+      } finally {
+        setAssistantLoading(false)
+      }
+      return
+    }
+
     const reply = getAssistantReply(question)
     setAssistantMessages((messages) => [
       ...messages,
-      { role: 'user', text: question },
+      userMessage,
       { role: 'assistant', text: reply },
     ])
-    setAssistantInput('')
   }
 
   return (
@@ -1349,6 +1583,21 @@ function App() {
                   {message.text}
                 </p>
               ))}
+              {assistantHelp && (
+                <div className="lingvo-chat-options">
+                  <button type="button" onClick={() => chooseAssistantHelp('open')}>
+                    AI o‘zi ochib bersin
+                  </button>
+                  <button type="button" onClick={() => chooseAssistantHelp('guide')}>
+                    Qadam-baqadam o‘rgat
+                  </button>
+                </div>
+              )}
+              {assistantLoading && (
+                <p className="lingvo-message assistant" role="status">
+                  Tarjima qidirilmoqda...
+                </p>
+              )}
             </div>
             <form className="lingvo-chat-form" onSubmit={sendAssistantMessage}>
               <input
@@ -1357,8 +1606,9 @@ function App() {
                 onChange={(event) => setAssistantInput(event.target.value)}
                 placeholder="Savolingizni yozing..."
                 aria-label="Lingvo AI uchun savol"
+                disabled={assistantLoading}
               />
-              <button type="submit" aria-label="Savolni yuborish">➤</button>
+              <button type="submit" aria-label="Savolni yuborish" disabled={assistantLoading}>➤</button>
             </form>
           </section>
         )}
@@ -1374,6 +1624,18 @@ function App() {
           <span className="lingvo-launcher-label" aria-hidden="true">Lingvo AI</span>
           <img src={lingvoAiImage} alt="" />
         </button>
+
+        {activeTab === 'dictionary' && showScrollTop && (
+          <button
+            type="button"
+            className="dictionary-scroll-top"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Sahifa boshiga qaytish"
+            title="Yuqoriga"
+          >
+            ↑
+          </button>
+        )}
       </main>
       </div>
     </>
