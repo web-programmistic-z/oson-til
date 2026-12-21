@@ -66,6 +66,11 @@ const courseData = {
       { category: 'Umumiy', word: 'زَمَنٌ', read: 'Zamanun', meaning: 'Vaqt' },
       { category: 'Umumiy', word: 'اِسْمٌ', read: 'Ismun', meaning: 'Ism' },
       { category: 'Umumiy', word: 'كَبِيْرٌ', read: 'Kabiyrun', meaning: 'Katta' },
+      { category: 'Shahar', word: 'مَدِينَةٌ', read: 'Madiinatun', meaning: 'Shahar' },
+      { category: 'Ovqat', word: 'قَهْوَةٌ', read: 'Qahwatun', meaning: 'Qahva' },
+      { category: 'Kundalik', word: 'هَاتِفٌ', read: 'Haatifun', meaning: 'Telefon' },
+      { category: 'Kundalik', word: 'حَقِيبَةٌ', read: 'Haqiibatun', meaning: 'Sumka' },
+      { category: 'Joylar', word: 'مُسْتَشْفَى', read: 'Mustashfa', meaning: 'Kasalxona' },
     ],
     quizzes: [
       { q: '«شُكْرًا» so‘zining tarjimasi qaysi?', opts: ['Salom', 'Rahmat', 'Kitob'], ans: 'Rahmat' },
@@ -142,6 +147,11 @@ const courseData = {
       { category: 'Kundalik', word: 'Market', read: 'Markit', meaning: 'Bozor' },
       { category: 'Ovqat', word: 'Rice', read: 'Rays', meaning: 'Guruch' },
       { category: 'Ovqat', word: 'Tea', read: 'Tii', meaning: 'Choy' },
+      { category: 'Shahar', word: 'City', read: 'Siti', meaning: 'Shahar' },
+      { category: 'Ovqat', word: 'Coffee', read: 'Kofi', meaning: 'Qahva' },
+      { category: 'Kundalik', word: 'Phone', read: 'Foun', meaning: 'Telefon' },
+      { category: 'Kundalik', word: 'Bag', read: 'Beg', meaning: 'Sumka' },
+      { category: 'Joylar', word: 'Hospital', read: 'Hospitl', meaning: 'Kasalxona' },
     ],
     quizzes: [
       { q: '«Knowledge» so‘zining ma’nosi nima?', opts: ['Kitob', 'Bilim', 'Maktab'], ans: 'Bilim' },
@@ -218,6 +228,11 @@ const courseData = {
       { category: 'Kundalik', word: 'Рынок', read: 'Rynok', meaning: 'Bozor' },
       { category: 'Ovqat', word: 'Рис', read: 'Ris', meaning: 'Guruch' },
       { category: 'Ovqat', word: 'Чай', read: 'Chay', meaning: 'Choy' },
+      { category: 'Shahar', word: 'Город', read: 'Gorod', meaning: 'Shahar' },
+      { category: 'Ovqat', word: 'Кофе', read: 'Kofe', meaning: 'Qahva' },
+      { category: 'Kundalik', word: 'Телефон', read: 'Telefon', meaning: 'Telefon' },
+      { category: 'Kundalik', word: 'Сумка', read: 'Sumka', meaning: 'Sumka' },
+      { category: 'Joylar', word: 'Больница', read: 'Bolnitsa', meaning: 'Kasalxona' },
     ],
     quizzes: [
       { q: '«Книга» so‘zi o‘zbek tilida nima degani?', opts: ['Dars', 'Kitob', 'Salom'], ans: 'Kitob' },
@@ -263,10 +278,10 @@ const courseData = {
       { category: 'Umumiy', word: 'Aka', read: 'Aka', meaning: 'O‘zidan katta erkak tug‘ishgan' },
       { category: 'Umumiy', word: 'Opa', read: 'Opa', meaning: 'O‘zidan katta ayol tug‘ishgan' },
       { category: 'Uy', word: 'Kalit', read: 'Kalit', meaning: 'Qulfni ochadigan asbob' },
-      { category: 'Umumiy', word: 'Salom', read: 'Salom', meaning: 'Tanishuv so‘zi' },
-      { category: 'Umumiy', word: 'Rahmat', read: 'Rahmat', meaning: 'Minnatdorchilik so‘zi' },
-      { category: 'Umumiy', word: 'Iltimos', read: 'Iltimos', meaning: 'Yaxshi so‘rov' },
-      { category: 'Umumiy', word: 'Xayr', read: 'Xayr', meaning: 'Xayrlashish so‘zi' },
+      { category: 'Salomlashuv', word: 'Salom', read: 'Salom', meaning: 'Tanishuv so‘zi' },
+      { category: 'Salomlashuv', word: 'Rahmat', read: 'Rahmat', meaning: 'Minnatdorchilik so‘zi' },
+      { category: 'Salomlashuv', word: 'Iltimos', read: 'Iltimos', meaning: 'Yaxshi so‘rov' },
+      { category: 'Salomlashuv', word: 'Xayr', read: 'Xayr', meaning: 'Xayrlashish so‘zi' },
       { category: 'Maktab', word: 'Dars', read: 'Dars', meaning: 'O‘qish va o‘rganish vaqti' },
       { category: 'Maktab', word: 'O‘quvchi', read: 'O‘quvchi', meaning: 'Ta’lim olayotgan inson' },
       { category: 'Maktab', word: 'O‘qituvchi', read: 'O‘qituvchi', meaning: 'Bilim beruvchi inson' },
@@ -294,6 +309,11 @@ const courseData = {
       { category: 'Ovqat', word: 'Sut', read: 'Sut', meaning: 'Sut emizuvchi hayvonning ichimligi' },
       { category: 'Ovqat', word: 'Non', read: 'Non', meaning: 'Un va suvdan tayyorlangan taom' },
       { category: 'Tabiat', word: 'Daraxt', read: 'Daraxt', meaning: 'Katta, yog‘och tanali o‘simlik' },
+      { category: 'Shahar', word: 'Shahar', read: 'Shahar', meaning: 'Odamlar yashaydigan katta manzil' },
+      { category: 'Ovqat', word: 'Qahva', read: 'Qahva', meaning: 'Qovurilgan donlardan tayyorlanadigan ichimlik' },
+      { category: 'Kundalik', word: 'Telefon', read: 'Telefon', meaning: 'Aloqa uchun ishlatiladigan qurilma' },
+      { category: 'Kundalik', word: 'Sumka', read: 'Sumka', meaning: 'Buyum solib yuriladigan idish' },
+      { category: 'Joylar', word: 'Kasalxona', read: 'Kasalxona', meaning: 'Bemorlar davolanadigan joy' },
     ],
     quizzes: [
       { q: 'Qaysi so‘z imlo jihatdan to‘g‘ri yozilgan?', opts: ["O'zbekiston", 'O‘zbekiston', 'Ozbekiston'], ans: 'O‘zbekiston' },
@@ -920,16 +940,15 @@ function App() {
   }
 
   const sectionIndex = Math.min(activeUnitIndex ?? 0, Object.keys(unitLessonNames).length - 1)
-  const quizzesPerSection = Math.ceil(current.quizzes.length / Object.keys(unitLessonNames).length)
-  const sectionQuizPool = current.quizzes.slice(
-    sectionIndex * quizzesPerSection,
-    (sectionIndex + 1) * quizzesPerSection,
-  )
-  const lessonExercises = lessonIndex !== null
-    ? Array.from({ length: 3 }, (_, offset) => {
-      const quizIndex = (lessonIndex + offset) % sectionQuizPool.length
-      return sectionQuizPool[quizIndex]
-    })
+  const lessonWord = lessonIndex !== null
+    ? current.words[sectionIndex * unitLessonNames[sectionIndex].length + lessonIndex]
+    : null
+  const lessonExercises = lessonWord
+    ? [
+      { q: `«${lessonWord.word}» so‘zining ma’nosi nima?`, opts: [lessonWord.meaning], ans: lessonWord.meaning },
+      { q: `«${lessonWord.meaning}» ma’nosini qaysi so‘z bildiradi?`, opts: [lessonWord.word], ans: lessonWord.word },
+      { q: `«${lessonWord.word}» qanday o‘qiladi?`, opts: [lessonWord.read], ans: lessonWord.read },
+    ]
     : []
   const startProfileEditing = () => {
     setProfileDraftName(profileName)
