@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './App.css'
 import lingvoAiImage from './assets/lingvo-ai.png'
 
@@ -50,6 +50,22 @@ const courseData = {
       { category: 'Umumiy', word: 'أَخٌ', read: 'Akhun', meaning: 'Aka-uka' },
       { category: 'Umumiy', word: 'أُخْتٌ', read: 'Ukhtun', meaning: 'Opa-singil' },
       { category: 'Uy', word: 'مِفْتَاحٌ', read: 'Miftaahun', meaning: 'Kalit' },
+      { category: 'Kundalik', word: 'مُوَظَّفٌ', read: 'Muwazzafun', meaning: 'Xodim' },
+      { category: 'Kundalik', word: 'طَالِبٌ', read: 'Taalibun', meaning: 'Talaba' },
+      { category: 'Kundalik', word: 'سُوقٌ', read: 'Suuqun', meaning: 'Bozor' },
+      { category: 'Umumiy', word: 'سَعِيدٌ', read: 'Saidun', meaning: 'Xursand' },
+      { category: 'Umumiy', word: 'حَزِينٌ', read: 'Haziynun', meaning: 'Xafa' },
+      { category: 'Tabiat', word: 'طَرِيقٌ', read: 'Tariiqun', meaning: 'Yo‘l' },
+      { category: 'Tabiat', word: 'وَرَقَةٌ', read: 'Waraqatun', meaning: 'Varraq' },
+      { category: 'Uy', word: 'غُرْفَةٌ', read: 'Ghurfatun', meaning: 'Xona' },
+      { category: 'Uy', word: 'سَرِيْرٌ', read: 'Sariirun', meaning: 'To‘shak' },
+      { category: 'Ovqat', word: 'أَرُزٌ', read: 'Aruzzun', meaning: 'Guruch' },
+      { category: 'Ovqat', word: 'لَحْمٌ', read: 'Lahmun', meaning: 'Go‘sht' },
+      { category: 'Ovqat', word: 'شَايٌ', read: 'Shaayun', meaning: 'Choy' },
+      { category: 'Tabiat', word: 'رَمَلٌ', read: 'Ramalun', meaning: 'Qum' },
+      { category: 'Umumiy', word: 'زَمَنٌ', read: 'Zamanun', meaning: 'Vaqt' },
+      { category: 'Umumiy', word: 'اِسْمٌ', read: 'Ismun', meaning: 'Ism' },
+      { category: 'Umumiy', word: 'كَبِيْرٌ', read: 'Kabiyrun', meaning: 'Katta' },
     ],
     quizzes: [
       { q: '«شُكْرًا» so‘zining tarjimasi qaysi?', opts: ['Salom', 'Rahmat', 'Kitob'], ans: 'Rahmat' },
@@ -116,6 +132,16 @@ const courseData = {
       { category: 'Umumiy', word: 'Brother', read: 'Brader', meaning: 'Aka-uka' },
       { category: 'Umumiy', word: 'Sister', read: 'Sister', meaning: 'Opa-singil' },
       { category: 'Uy', word: 'Key', read: 'Kii', meaning: 'Kalit' },
+      { category: 'Umumiy', word: 'Happy', read: 'Hapi', meaning: 'Xursand' },
+      { category: 'Umumiy', word: 'Sad', read: 'Sad', meaning: 'Xafa' },
+      { category: 'Umumiy', word: 'Name', read: 'Neym', meaning: 'Ism' },
+      { category: 'Umumiy', word: 'Big', read: 'Big', meaning: 'Katta' },
+      { category: 'Umumiy', word: 'Small', read: 'Smol', meaning: 'Kichik' },
+      { category: 'Uy', word: 'Room', read: 'Rum', meaning: 'Xona' },
+      { category: 'Uy', word: 'Bed', read: 'Bed', meaning: 'To‘shak' },
+      { category: 'Kundalik', word: 'Market', read: 'Markit', meaning: 'Bozor' },
+      { category: 'Ovqat', word: 'Rice', read: 'Rays', meaning: 'Guruch' },
+      { category: 'Ovqat', word: 'Tea', read: 'Tii', meaning: 'Choy' },
     ],
     quizzes: [
       { q: '«Knowledge» so‘zining ma’nosi nima?', opts: ['Kitob', 'Bilim', 'Maktab'], ans: 'Bilim' },
@@ -182,6 +208,16 @@ const courseData = {
       { category: 'Umumiy', word: 'Брат', read: 'Brat', meaning: 'Aka-uka' },
       { category: 'Umumiy', word: 'Сестра', read: 'Sestra', meaning: 'Opa-singil' },
       { category: 'Uy', word: 'Ключ', read: 'Klyuch', meaning: 'Kalit' },
+      { category: 'Umumiy', word: 'Счастливый', read: 'Schastlivyy', meaning: 'Xursand' },
+      { category: 'Umumiy', word: 'Грустный', read: 'Grustnyy', meaning: 'Xafa' },
+      { category: 'Umumiy', word: 'Имя', read: 'Imya', meaning: 'Ism' },
+      { category: 'Umumiy', word: 'Большой', read: 'Bolshoy', meaning: 'Katta' },
+      { category: 'Umumiy', word: 'Маленький', read: 'Malenkiy', meaning: 'Kichik' },
+      { category: 'Uy', word: 'Комната', read: 'Komnata', meaning: 'Xona' },
+      { category: 'Uy', word: 'Кровать', read: 'Krovat', meaning: 'To‘shak' },
+      { category: 'Kundalik', word: 'Рынок', read: 'Rynok', meaning: 'Bozor' },
+      { category: 'Ovqat', word: 'Рис', read: 'Ris', meaning: 'Guruch' },
+      { category: 'Ovqat', word: 'Чай', read: 'Chay', meaning: 'Choy' },
     ],
     quizzes: [
       { q: '«Книга» so‘zi o‘zbek tilida nima degani?', opts: ['Dars', 'Kitob', 'Salom'], ans: 'Kitob' },
@@ -208,25 +244,56 @@ const courseData = {
       { id: 3, title: '3-dars: Nutq madaniyati', desc: 'To‘g‘ri talaffuz va adabiy til me’yorlari.' },
     ],
     words: [
-      { word: 'O‘zbekiston', read: 'O‘zbekiston', meaning: 'Vatanimiz' },
-      { word: 'Ma’rifat', read: 'Ma’rifat', meaning: 'Bilim va ziyo' },
-      { word: 'G‘alaba', read: 'G‘alaba', meaning: 'Zafar' },
-      { word: 'Kitobxon', read: 'Kitobxon', meaning: 'Kitob o‘quvchi' },
-      { word: 'Suv', read: 'Suv', meaning: 'Ichimlik' },
-      { word: 'Uy', read: 'Uy', meaning: 'Yashash joyi' },
-      { word: 'Do‘st', read: 'Do‘st', meaning: 'Yaqin inson' },
-      { word: 'Maktab', read: 'Maktab', meaning: 'Ta’lim maskani' },
-      { word: 'Ovqat', read: 'Ovqat', meaning: 'Taom' },
-      { word: 'Yomg‘ir', read: 'Yomg‘ir', meaning: 'Bulutlardan yog‘adigan suv' },
-      { word: 'Tog‘', read: 'Tog‘', meaning: 'Baland tabiiy qir' },
-      { word: 'Baliq', read: 'Baliq', meaning: 'Suvda yashaydigan jonivor' },
-      { word: 'Bog‘', read: 'Bog‘', meaning: 'Mevali daraxtlar ekilgan joy' },
-      { word: 'Stul', read: 'Stul', meaning: 'O‘tirish uchun jihoz' },
-      { word: 'Dengiz', read: 'Dengiz', meaning: 'Katta sho‘r suv havzasi' },
-      { word: 'Yulduz', read: 'Yulduz', meaning: 'Osmonda yorug‘ ko‘rinadigan osmon jismi' },
-      { word: 'Aka', read: 'Aka', meaning: 'O‘zidan katta erkak tug‘ishgan' },
-      { word: 'Opa', read: 'Opa', meaning: 'O‘zidan katta ayol tug‘ishgan' },
-      { word: 'Kalit', read: 'Kalit', meaning: 'Qulfni ochadigan asbob' },
+      { category: 'Umumiy', word: 'O‘zbekiston', read: 'O‘zbekiston', meaning: 'Vatanimiz' },
+      { category: 'Umumiy', word: 'Ma’rifat', read: 'Ma’rifat', meaning: 'Bilim va ziyo' },
+      { category: 'Umumiy', word: 'G‘alaba', read: 'G‘alaba', meaning: 'Zafar' },
+      { category: 'Umumiy', word: 'Kitobxon', read: 'Kitobxon', meaning: 'Kitob o‘quvchi' },
+      { category: 'Kundalik', word: 'Suv', read: 'Suv', meaning: 'Ichimlik' },
+      { category: 'Uy', word: 'Uy', read: 'Uy', meaning: 'Yashash joyi' },
+      { category: 'Umumiy', word: 'Do‘st', read: 'Do‘st', meaning: 'Yaqin inson' },
+      { category: 'Maktab', word: 'Maktab', read: 'Maktab', meaning: 'Ta’lim maskani' },
+      { category: 'Ovqat', word: 'Ovqat', read: 'Ovqat', meaning: 'Taom' },
+      { category: 'Tabiat', word: 'Yomg‘ir', read: 'Yomg‘ir', meaning: 'Bulutlardan yog‘adigan suv' },
+      { category: 'Tabiat', word: 'Tog‘', read: 'Tog‘', meaning: 'Baland tabiiy qir' },
+      { category: 'Tabiat', word: 'Baliq', read: 'Baliq', meaning: 'Suvda yashaydigan jonivor' },
+      { category: 'Tabiat', word: 'Bog‘', read: 'Bog‘', meaning: 'Mevali daraxtlar ekilgan joy' },
+      { category: 'Uy', word: 'Stul', read: 'Stul', meaning: 'O‘tirish uchun jihoz' },
+      { category: 'Tabiat', word: 'Dengiz', read: 'Dengiz', meaning: 'Katta sho‘r suv havzasi' },
+      { category: 'Tabiat', word: 'Yulduz', read: 'Yulduz', meaning: 'Osmonda yorug‘ ko‘rinadigan osmon jismi' },
+      { category: 'Umumiy', word: 'Aka', read: 'Aka', meaning: 'O‘zidan katta erkak tug‘ishgan' },
+      { category: 'Umumiy', word: 'Opa', read: 'Opa', meaning: 'O‘zidan katta ayol tug‘ishgan' },
+      { category: 'Uy', word: 'Kalit', read: 'Kalit', meaning: 'Qulfni ochadigan asbob' },
+      { category: 'Umumiy', word: 'Salom', read: 'Salom', meaning: 'Tanishuv so‘zi' },
+      { category: 'Umumiy', word: 'Rahmat', read: 'Rahmat', meaning: 'Minnatdorchilik so‘zi' },
+      { category: 'Umumiy', word: 'Iltimos', read: 'Iltimos', meaning: 'Yaxshi so‘rov' },
+      { category: 'Umumiy', word: 'Xayr', read: 'Xayr', meaning: 'Xayrlashish so‘zi' },
+      { category: 'Maktab', word: 'Dars', read: 'Dars', meaning: 'O‘qish va o‘rganish vaqti' },
+      { category: 'Maktab', word: 'O‘quvchi', read: 'O‘quvchi', meaning: 'Ta’lim olayotgan inson' },
+      { category: 'Maktab', word: 'O‘qituvchi', read: 'O‘qituvchi', meaning: 'Bilim beruvchi inson' },
+      { category: 'Maktab', word: 'Daftar', read: 'Daftar', meaning: 'Yozuv uchun kitobcha' },
+      { category: 'Maktab', word: 'Ruchka', read: 'Ruchka', meaning: 'Yozish asbobi' },
+      { category: 'Kundalik', word: 'Vaqt', read: 'Vaqt', meaning: 'Daqiqalar va soatlar o‘lchovi' },
+      { category: 'Kundalik', word: 'Kun', read: 'Kun', meaning: 'Tongdan tonggacha davr' },
+      { category: 'Kundalik', word: 'Tun', read: 'Tun', meaning: 'Qorong‘i davr' },
+      { category: 'Kundalik', word: 'Mashina', read: 'Mashina', meaning: 'Yo‘lda yuruvchi transport' },
+      { category: 'Kundalik', word: 'Yo‘l', read: 'Yo‘l', meaning: 'Harakatlanish yo‘lagi' },
+      { category: 'Kundalik', word: 'Ish', read: 'Ish', meaning: 'Bajariladigan faoliyat' },
+      { category: 'Umumiy', word: 'Oila', read: 'Oila', meaning: 'Qarindoshlar jamoasi' },
+      { category: 'Umumiy', word: 'Muvaffaqiyat', read: 'Muvaffaqiyat', meaning: 'Maqsadga erishish' },
+      { category: 'Umumiy', word: 'Ism', read: 'Ism', meaning: 'Shaxsni atash uchun so‘z' },
+      { category: 'Umumiy', word: 'Katta', read: 'Katta', meaning: 'O‘lchami yoki yoshi katta' },
+      { category: 'Umumiy', word: 'Kichik', read: 'Kichik', meaning: 'O‘lchami yoki yoshi kichik' },
+      { category: 'Umumiy', word: 'Xursand', read: 'Xursand', meaning: 'Quvongan holat' },
+      { category: 'Umumiy', word: 'Xafa', read: 'Xafa', meaning: 'Ko‘ngli siqilgan holat' },
+      { category: 'Uy', word: 'Xona', read: 'Xona', meaning: 'Uy ichidagi bo‘lim' },
+      { category: 'Uy', word: 'To‘shak', read: 'To‘shak', meaning: 'Yotish uchun jihoz' },
+      { category: 'Kundalik', word: 'Bozor', read: 'Bozor', meaning: 'Savdo qilinadigan joy' },
+      { category: 'Ovqat', word: 'Guruch', read: 'Guruch', meaning: 'Shudringdan tayyorlanadigan mahsulot' },
+      { category: 'Ovqat', word: 'Choy', read: 'Choy', meaning: 'Issiq ichimlik' },
+      { category: 'Ovqat', word: 'Olma', read: 'Olma', meaning: 'Qizil yoki yashil meva' },
+      { category: 'Ovqat', word: 'Sut', read: 'Sut', meaning: 'Sut emizuvchi hayvonning ichimligi' },
+      { category: 'Ovqat', word: 'Non', read: 'Non', meaning: 'Un va suvdan tayyorlangan taom' },
+      { category: 'Tabiat', word: 'Daraxt', read: 'Daraxt', meaning: 'Katta, yog‘och tanali o‘simlik' },
     ],
     quizzes: [
       { q: 'Qaysi so‘z imlo jihatdan to‘g‘ri yozilgan?', opts: ["O'zbekiston", 'O‘zbekiston', 'Ozbekiston'], ans: 'O‘zbekiston' },
@@ -332,6 +399,37 @@ const flatIconArt = {
       <circle cx="12" cy="12" r="3.2" fill="#fff" />
     </>
   ),
+  statistics: (
+    <>
+      <rect x="3" y="11" width="4" height="9" rx="1" fill="#60a5fa" />
+      <rect x="10" y="7" width="4" height="13" rx="1" fill="#34d399" />
+      <rect x="17" y="3" width="4" height="17" rx="1" fill="#a78bfa" />
+      <path d="m3 8 5-4 4 3 7-5" fill="none" stroke="#22c55e" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M3 5.5c3.2-.8 6.2.1 9 2.5v13c-2.8-2.4-5.8-3.3-9-2.5z" fill="#60a5fa" />
+      <path d="M21 5.5c-3.2-.8-6.2.1-9 2.5v13c2.8-2.4 5.8-3.3 9-2.5z" fill="#34d399" />
+      <path d="M12 8v13" stroke="#e2e8f0" strokeWidth="1.2" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" fill="#60a5fa" />
+      <path d="M7 3v5M17 3v5" fill="none" stroke="#93c5fd" strokeLinecap="round" strokeWidth="2" />
+      <path d="M3 10h18" stroke="#dbeafe" strokeWidth="1.5" />
+      <rect x="7" y="13" width="3" height="3" rx=".5" fill="#dbeafe" />
+      <rect x="14" y="13" width="3" height="3" rx=".5" fill="#dbeafe" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" fill="#60a5fa" />
+      <ellipse cx="12" cy="12" rx="4.5" ry="9" fill="none" stroke="#dbeafe" strokeWidth="1.5" />
+      <path d="M3 12h18M5.5 7h13M5.5 17h13" fill="none" stroke="#dbeafe" strokeWidth="1.2" />
+    </>
+  ),
   graduation: (
     <>
       <path fill="#34d399" d="m2 8 10-5 10 5-10 5z" />
@@ -407,6 +505,49 @@ const playQuizSound = (isCorrect, enabled = true) => {
   oscillator.stop(startTime + 0.23)
 }
 
+const getLocalDateKey = (date) => [
+  date.getFullYear(),
+  String(date.getMonth() + 1).padStart(2, '0'),
+  String(date.getDate()).padStart(2, '0'),
+].join('-')
+
+const optimizeProfileImage = (file) => new Promise((resolve, reject) => {
+  const imageUrl = URL.createObjectURL(file)
+  const image = new Image()
+
+  image.onload = () => {
+    URL.revokeObjectURL(imageUrl)
+    try {
+      if (!image.naturalWidth || !image.naturalHeight) {
+        throw new Error('Tanlangan rasm o‘lchami noto‘g‘ri.')
+      }
+
+      const maxSize = 512
+      const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Rasmni qayta ishlash uchun canvas ochilmadi.')
+
+      context.fillStyle = '#ffffff'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      resolve(canvas.toDataURL('image/jpeg', 0.82))
+    } catch (error) {
+      reject(error)
+    }
+  }
+
+  image.onerror = () => {
+    URL.revokeObjectURL(imageUrl)
+    reject(new Error('Tanlangan rasmni ochib bo‘lmadi.'))
+  }
+
+  image.src = imageUrl
+})
+
 function App() {
   const [selectedLang, setSelectedLang] = useState('ar')
   const [activeTab, setActiveTab] = useState('lessons')
@@ -433,6 +574,33 @@ function App() {
   const [quizHearts, setQuizHearts] = useState(5)
   const [quizCorrect, setQuizCorrect] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [dailyActivityOpen, setDailyActivityOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const profileImageInputRef = useRef(null)
+  const [profileImage, setProfileImage] = useState(() =>
+    localStorage.getItem('osontil_profile_image') || ''
+  )
+  const [profileImageError, setProfileImageError] = useState('')
+  const [profileName, setProfileName] = useState(() =>
+    localStorage.getItem('osontil_profile_name')?.trim() || 'Oson_Til'
+  )
+  const [profileTagline, setProfileTagline] = useState(() =>
+    (localStorage.getItem('osontil_profile_tagline') || "Til o‘rganaman").slice(0, 15)
+  )
+  const [namePromptOpen, setNamePromptOpen] = useState(() => {
+    const savedName = localStorage.getItem('osontil_profile_name')?.trim()
+    return (!savedName || savedName === 'Oson_Til')
+      && localStorage.getItem('osontil_name_prompt_dismissed') !== 'true'
+  })
+  const [namePromptDraft, setNamePromptDraft] = useState(() =>
+    localStorage.getItem('osontil_profile_name')?.trim() || 'Oson_Til'
+  )
+  const [profileEditing, setProfileEditing] = useState(false)
+  const [profileDraftName, setProfileDraftName] = useState(profileName)
+  const [profileDraftTagline, setProfileDraftTagline] = useState(profileTagline)
+  const [lastLessonDate, setLastLessonDate] = useState(() =>
+    localStorage.getItem('osontil_last_lesson_date') || getLocalDateKey(new Date())
+  )
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [assistantInput, setAssistantInput] = useState('')
   const [assistantHelp, setAssistantHelp] = useState(null)
@@ -450,10 +618,18 @@ function App() {
   const [lessonLockEnabled, setLessonLockEnabled] = useState(() =>
     localStorage.getItem('osontil_lesson_lock') !== 'false'
   )
-  const today = new Date().toISOString().slice(0, 10)
+  const [today, setToday] = useState(() => getLocalDateKey(new Date()))
+  const [activityDays, setActivityDays] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('osontil_activity_days')) || []
+      return saved.includes(today) ? saved : [...saved, today]
+    } catch {
+      return [today]
+    }
+  })
   const [dailyXp, setDailyXp] = useState(() => {
     const saved = JSON.parse(localStorage.getItem('osontil_daily_goal')) || {}
-    return saved.date === new Date().toISOString().slice(0, 10) ? Number(saved.xp) || 0 : 0
+    return saved.date === today ? Number(saved.xp) || 0 : 0
   })
   const [completedLessons, setCompletedLessons] = useState(() => {
     try {
@@ -488,6 +664,23 @@ function App() {
   }, [today, dailyXp])
 
   useEffect(() => {
+    localStorage.setItem('osontil_activity_days', JSON.stringify(activityDays))
+  }, [activityDays])
+
+  useEffect(() => {
+    const dateCheck = window.setInterval(() => {
+      const nextDate = getLocalDateKey(new Date())
+      if (nextDate === today) return
+
+      setToday(nextDate)
+      setDailyXp(0)
+      setActivityDays((days) => days.includes(nextDate) ? days : [...days, nextDate])
+    }, 60_000)
+
+    return () => window.clearInterval(dateCheck)
+  }, [today])
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('osontil_theme', theme)
   }, [theme])
@@ -499,6 +692,26 @@ function App() {
   useEffect(() => {
     localStorage.setItem('osontil_quiz_sound', quizSoundEnabled ? 'true' : 'false')
   }, [quizSoundEnabled])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_profile_name', profileName)
+  }, [profileName])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_profile_tagline', profileTagline)
+  }, [profileTagline])
+
+  useEffect(() => {
+    if (profileImage) {
+      localStorage.setItem('osontil_profile_image', profileImage)
+    } else {
+      localStorage.removeItem('osontil_profile_image')
+    }
+  }, [profileImage])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_last_lesson_date', lastLessonDate)
+  }, [lastLessonDate])
 
   useEffect(() => {
     const updateScrollTopVisibility = () => setShowScrollTop(window.scrollY > 240)
@@ -514,6 +727,22 @@ function App() {
 
   const current = courseData[selectedLang]
   const activeQuestion = current.quizzes[qIndex]
+  const getFourQuizOptions = (question) => {
+    const options = question.opts.includes(question.ans)
+      ? [...question.opts]
+      : [...question.opts, question.ans]
+    const candidates = [
+      ...current.quizzes.flatMap((item) => [...item.opts, item.ans]),
+      ...current.words.flatMap((item) => [item.word, item.read, item.meaning]),
+    ]
+
+    for (const candidate of candidates) {
+      if (!options.includes(candidate)) options.push(candidate)
+      if (options.length === 4) break
+    }
+
+    return options.slice(0, 4)
+  }
   const [questionLead, ...questionRest] = activeQuestion.q.split(' ')
   const wordCategories = [
     'Barchasi',
@@ -647,6 +876,17 @@ function App() {
   const awardXp = (amount) => {
     setScore((value) => value + amount)
     setDailyXp((value) => value + amount)
+    setActivityDays((days) => days.includes(today) ? days : [...days, today])
+  }
+
+  const getQuizExplanation = () => {
+    const answer = activeQuestion.ans
+    const matchingWord = current.words.find((item) =>
+      item.word === answer || item.read === answer || item.meaning === answer
+    )
+
+    if (!matchingWord) return `«${answer}» — bu savolga to‘g‘ri javob.`
+    return `«${matchingWord.word}» — ${matchingWord.meaning}.`
   }
 
   const checkAnswer = (opt) => {
@@ -679,21 +919,64 @@ function App() {
     setQIndex((prev) => (prev + 1) % current.quizzes.length)
   }
 
+  const sectionIndex = Math.min(activeUnitIndex ?? 0, Object.keys(unitLessonNames).length - 1)
+  const quizzesPerSection = Math.ceil(current.quizzes.length / Object.keys(unitLessonNames).length)
+  const sectionQuizPool = current.quizzes.slice(
+    sectionIndex * quizzesPerSection,
+    (sectionIndex + 1) * quizzesPerSection,
+  )
   const lessonExercises = lessonIndex !== null
     ? Array.from({ length: 3 }, (_, offset) => {
-      const quizIndex = (lessonIndex * 3 + offset) % current.quizzes.length
-      return current.quizzes[quizIndex]
+      const quizIndex = (lessonIndex + offset) % sectionQuizPool.length
+      return sectionQuizPool[quizIndex]
     })
     : []
-  const bannerLessonIndex = current.lessons.findIndex((_, index) =>
-    !completedLessons[`${selectedLang}-${index}`]
-  )
-  const resolvedBannerIndex = bannerLessonIndex === -1
-    ? current.lessons.length - 1
-    : bannerLessonIndex
-  const bannerLesson = current.lessons[resolvedBannerIndex]
+  const startProfileEditing = () => {
+    setProfileDraftName(profileName)
+    setProfileDraftTagline(profileTagline)
+    setProfileEditing(true)
+  }
+  const saveProfileEditing = () => {
+    const nextName = profileDraftName.trim()
+    if (nextName) setProfileName(nextName)
+    setProfileTagline((profileDraftTagline.trim() || "Til o‘rganaman").slice(0, 15))
+    setProfileEditing(false)
+  }
+  const dismissNamePrompt = () => {
+    localStorage.setItem('osontil_name_prompt_dismissed', 'true')
+    setNamePromptOpen(false)
+  }
+  const savePromptName = (event) => {
+    event.preventDefault()
+    const nextName = namePromptDraft.trim()
+    if (!nextName) return
+    setProfileName(nextName.slice(0, 10))
+    dismissNamePrompt()
+  }
+  const handleProfileImageChange = async (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
 
+    setProfileImageError('')
+    if ((file.type && !file.type.startsWith('image/')) || file.size > 20 * 1024 * 1024) {
+      setProfileImageError('20 MB dan kichik rasm faylini tanlang.')
+      event.target.value = ''
+      return
+    }
+
+    try {
+      const optimizedImage = await optimizeProfileImage(file)
+      setProfileImage(optimizedImage)
+    } catch (error) {
+      console.error('Profil rasmini yuklab bo‘lmadi.', error)
+      setProfileImageError('Rasmni yuklab bo‘lmadi. Boshqa rasm tanlab ko‘ring.')
+    } finally {
+      event.target.value = ''
+    }
+  }
+  const markLessonVisit = () => setLastLessonDate(getLocalDateKey(new Date()))
   const startLesson = (index) => {
+    markLessonVisit()
     if (hearts === 0) setHearts(5)
     setLessonIndex(index)
     setLessonQuestionIndex(0)
@@ -889,21 +1172,40 @@ function App() {
     const query = question.toLocaleLowerCase()
     const isArabic = /[\u0600-\u06FF]/.test(question)
     const isCyrillic = /[\u0400-\u04FF]/.test(question)
-    const sourceHint = query.match(/(?:from\s+)?(ingliz(?:cha)?|english|rus(?:cha)?|russian|arab(?:cha)?|arabic|o['‘’ʻ]?zbek(?:cha)?|uzbek)(?:\s+tili)?dan/)
-    const hintedSource = sourceHint?.[1]
-    let sourceLanguage = hintedSource
-      ? /ingliz|english/.test(hintedSource) ? 'en'
-        : /rus|russian/.test(hintedSource) ? 'ru'
-          : /arab/.test(hintedSource) ? 'ar' : 'uz'
-      : isArabic ? 'ar'
-        : isCyrillic ? 'ru'
-          : selectedLang === 'ar' || selectedLang === 'uz' ? 'en' : selectedLang
+    const fromHint = query.match(/(?:from\s+)?(ingliz(?:cha)?|english|rus(?:cha)?|russian|arab(?:cha)?|arabic|o['‘’ʻ]?zbek(?:cha)?|uzbek)(?:\s+tili)?dan/)
+    const toHint = query.match(/(?:to\s+|into\s+|)(ingliz(?:cha)?|english|rus(?:cha)?|russian|arab(?:cha)?|arabic|o['‘’ʻ]?zbek(?:cha)?|uzbek)(?:\s+tili)?(?:ga|iga|dan)?/)
+    const languageCode = (hint) => (
+      /ingliz|english/.test(hint) ? 'en'
+        : /rus|russian/.test(hint) ? 'ru'
+          : /arab/.test(hint) ? 'ar'
+            : 'uz'
+    )
 
-    const targetLanguage = /ingliz(?:cha)?ga|ingliz\s+tiliga|to\s+english|into\s+english|english\s+to/.test(query) ? 'en'
-      : /rus(?:cha)?ga|rus\s+tiliga|to\s+russian|into\s+russian/.test(query) ? 'ru'
-        : /arab(?:cha)?ga|arab\s+tiliga|to\s+arabic|into\s+arabic/.test(query) ? 'ar'
-          : /o['‘’ʻ]?zbek(?:cha)?ga|o['‘’ʻ]?zbek\s+tiliga|to\s+uzbek|into\s+uzbek/.test(query) ? 'uz'
-            : sourceLanguage === 'uz' ? (selectedLang === 'uz' ? 'en' : selectedLang) : 'uz'
+    let sourceLanguage = fromHint ? languageCode(fromHint[1]) : null
+    let targetLanguage = toHint && /(?:ga|iga|into|to)/.test(query) ? languageCode(toHint[1]) : null
+
+    if (!sourceLanguage) {
+      if (isArabic) sourceLanguage = 'ar'
+      else if (isCyrillic) sourceLanguage = 'ru'
+      else {
+        const cleanedQuery = query
+          .replace(/[^a-z\u00C0-\u024F\s]/gi, ' ')
+          .trim()
+        const words = cleanedQuery.split(/\s+/).filter(Boolean)
+        const matchesSelectedLanguage = words.some((word) =>
+          current.words.some((item) =>
+            [item.word, item.read].some((value) =>
+              value && value.toLocaleLowerCase() === word
+            )
+          )
+        )
+        sourceLanguage = matchesSelectedLanguage ? selectedLang : 'uz'
+      }
+    }
+
+    if (!targetLanguage) {
+      targetLanguage = sourceLanguage === 'uz' ? selectedLang : 'uz'
+    }
 
     if (sourceLanguage === targetLanguage) {
       sourceLanguage = targetLanguage === 'uz' ? (selectedLang === 'uz' ? 'en' : selectedLang) : 'uz'
@@ -958,7 +1260,7 @@ function App() {
     setAssistantHelp(null)
     const userMessage = { role: 'user', text: question }
 
-    if (/tarjima|translate|translation|meaning|ma['‘’ʻ]?nosi|nima degani/.test(question.toLocaleLowerCase())
+    if (/tarjima|translate|translation|meaning|ma['‘’ʻ]?nosi|nima\s+degani|inglizcha[?‘’ʻ]?si|ruscha[?‘’ʻ]?si|arabcha[?‘’ʻ]?si|o['‘’ʻ]?zbekcha[?‘’ʻ]?si/.test(question.toLocaleLowerCase())
       && !/qanday|qanaqa|qanqa|how/.test(question.toLocaleLowerCase())
     ) {
       setAssistantMessages((messages) => [...messages, userMessage])
@@ -996,8 +1298,47 @@ function App() {
     ])
   }
 
+  const weekdayLabels = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh']
+  const activityWeek = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(`${today}T12:00:00`)
+    date.setDate(date.getDate() - (6 - index))
+    const dateKey = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0'),
+    ].join('-')
+    return {
+      dateKey,
+      day: date.getDate(),
+      label: weekdayLabels[date.getDay()],
+      completed: activityDays.includes(dateKey),
+      isToday: dateKey === today,
+    }
+  })
+
   return (
     <>
+      {namePromptOpen && !introVisible && (
+        <div className="name-prompt-overlay">
+          <section className="name-prompt" role="dialog" aria-modal="true" aria-labelledby="name-prompt-title">
+            <h2 id="name-prompt-title">Iltimos, nomingizni o‘zgartiring</h2>
+            <form onSubmit={savePromptName}>
+              <input
+                value={namePromptDraft}
+                maxLength={10}
+                onChange={(event) => setNamePromptDraft(event.target.value.slice(0, 10))}
+                aria-label="Yangi ism"
+                placeholder="Ismingiz"
+                required
+              />
+              <button type="submit">Saqlash</button>
+            </form>
+            <button type="button" className="name-prompt-skip" onClick={dismissNamePrompt}>
+              Hozir emas
+            </button>
+          </section>
+        </div>
+      )}
       {introVisible && (
         <div className="intro-splash" role="status" aria-label="Oson Til">
           <div className="intro-brand">
@@ -1056,10 +1397,16 @@ function App() {
 
         <div className="menu-label desktop-only">Bo'limlar</div>
         <div className="menu-list desktop-only">
-          {sections.map((sec) => (
+          {sections.filter((sec) => sec.id !== 'notes').map((sec) => (
             <button
               key={sec.id}
-              onClick={() => sec.id === 'quiz' ? startQuiz() : setActiveTab(sec.id)}
+              onClick={() => {
+                if (sec.id === 'quiz') startQuiz()
+                else {
+                  if (sec.id === 'lessons') markLessonVisit()
+                  setActiveTab(sec.id)
+                }
+              }}
               className={`nav-item ${activeTab === sec.id ? 'active' : ''}`}
             >
               <FlatIcon name={sec.icon} />
@@ -1082,11 +1429,11 @@ function App() {
         <button
           type="button"
           className="settings-button desktop-settings"
-          onClick={() => setSettingsOpen(true)}
-          aria-label="Sozlamalarni ochish"
+          onClick={() => setProfileOpen(true)}
+          aria-label="Profilni ochish"
         >
-          <FlatIcon name="settings" />
-          <span>Sozlamalar</span>
+          <i className="fi fi-bs-user-gear settings-user-icon" aria-hidden="true" />
+          <span>Profil</span>
         </button>
       </aside>
 
@@ -1126,7 +1473,13 @@ function App() {
           {sections.map((sec) => (
             <button
               key={sec.id}
-              onClick={() => sec.id === 'quiz' ? startQuiz() : setActiveTab(sec.id)}
+              onClick={() => {
+                if (sec.id === 'quiz') startQuiz()
+                else {
+                  if (sec.id === 'lessons') markLessonVisit()
+                  setActiveTab(sec.id)
+                }
+              }}
               className={`tab-pill ${activeTab === sec.id ? 'active' : ''}`}
             >
               <FlatIcon name={sec.icon} />
@@ -1138,11 +1491,155 @@ function App() {
         <button
           type="button"
           className="settings-button mobile-settings"
-          onClick={() => setSettingsOpen(true)}
-          aria-label="Sozlamalarni ochish"
+          onClick={() => setProfileOpen(true)}
+          aria-label="Profilni ochish"
         >
-          <FlatIcon name="settings" />
+          <i className="fi fi-bs-user-gear settings-user-icon" aria-hidden="true" />
         </button>
+
+        {profileOpen && (
+          <div
+            className="profile-overlay"
+            role="presentation"
+            onMouseDown={() => setProfileOpen(false)}
+          >
+            <section
+              className={`profile-page ${settingsOpen ? 'profile-background-blur' : ''}`}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Profil"
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+            <header className="profile-header">
+              <button
+                type="button"
+                className="profile-back"
+                onClick={() => {
+                  setProfileOpen(false)
+                }}
+                aria-label="Profilni yopish"
+              >
+                ←
+              </button>
+              <h2>Profil</h2>
+              <button
+                type="button"
+                className="profile-settings"
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Sozlamalarni ochish"
+              >
+                <i className="fi fi-bs-user-gear settings-user-icon" aria-hidden="true" />
+              </button>
+            </header>
+
+            <div className={`profile-identity ${profileEditing ? 'editing' : ''}`}>
+              <button
+                type="button"
+                className={`profile-avatar ${lastLessonDate === today ? 'active' : 'inactive'}`}
+                onClick={() => profileImageInputRef.current?.click()}
+                aria-label="Galereyadan profil rasmi tanlash"
+                title="Rasm tanlash"
+              >
+                <img className="profile-avatar-face" src={profileImage || lingvoAiImage} alt="" />
+                <span className="profile-status" />
+              </button>
+              <input
+                ref={profileImageInputRef}
+                className="profile-image-input"
+                type="file"
+                accept="image/*"
+                onChange={handleProfileImageChange}
+                aria-label="Profil rasmi fayli"
+              />
+              <div className="profile-name-row">
+                {profileEditing ? (
+                  <form
+                    className="profile-edit-fields"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      saveProfileEditing()
+                    }}
+                  >
+                    <input
+                      value={profileDraftName}
+                      maxLength={10}
+                      onChange={(event) => setProfileDraftName(event.target.value.slice(0, 10))}
+                      aria-label="Profil ismi"
+                      placeholder="Profil nomi"
+                    />
+                    <input
+                      value={profileDraftTagline}
+                      maxLength={15}
+                      onChange={(event) => setProfileDraftTagline(event.target.value.slice(0, 15))}
+                      aria-label="Profil tavsifi"
+                      placeholder="Profil tavsifi"
+                    />
+                  </form>
+                ) : (
+                  <div className="profile-edit-current">
+                    <strong>{profileName}</strong>
+                    <p>{profileTagline}</p>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className={`profile-edit ${profileEditing ? 'saving' : ''}`}
+                  onClick={profileEditing ? saveProfileEditing : startProfileEditing}
+                  aria-label={profileEditing ? 'Profilni saqlash' : 'Profilni tahrirlash'}
+                >
+                  {profileEditing ? '✓' : <i className="fi fi-sc-pen-swirl" aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+            {profileImageError && (
+              <p className="profile-image-error" role="alert">{profileImageError}</p>
+            )}
+
+            <div className="profile-stats">
+              <div><span>⭐</span><strong>{score}</strong><small>XP</small></div>
+              <div><span>🔥</span><strong>{streak}</strong><small>Streak</small></div>
+              <div><span>❤️</span><strong>{hearts}</strong><small>Jon</small></div>
+            </div>
+
+            <div className="profile-menu">
+              <button type="button" onClick={() => {
+                setActiveTab('lessons')
+                setProfileOpen(false)
+              }}>
+                <span><FlatIcon name="statistics" /></span><strong>O‘qish statistikasi</strong><b>›</b>
+              </button>
+              <button type="button" onClick={() => {
+                setActiveTab('lessons')
+                setProfileOpen(false)
+              }}>
+                <span><FlatIcon name="book" /></span><strong>Mening darslarim</strong><b>›</b>
+              </button>
+              <button type="button">
+                <span><FlatIcon name="trophy" /></span><strong>Yutuqlarim</strong><b>›</b>
+              </button>
+              <button type="button" onClick={() => setDailyActivityOpen(true)}>
+                <span><FlatIcon name="calendar" /></span><strong>Kunlik faollik</strong><b>›</b>
+              </button>
+              <button type="button" onClick={() => setSettingsOpen(true)}>
+                <span><FlatIcon name="globe" /></span><strong>Til darajasi</strong><b>A1</b>
+              </button>
+            </div>
+            <button
+              type="button"
+              className="profile-logout"
+              onClick={() => {
+                setProfileName('Oson_Til')
+                setProfileTagline("Til o‘rganaman")
+                setProfileEditing(false)
+                setActiveTab('lessons')
+                setProfileOpen(false)
+              }}
+            >
+              ⏻ <strong>Hisobdan chiqish</strong>
+            </button>
+            </section>
+          </div>
+        )}
 
         {/* 1. DARSLAR BO'LIMI */}
         {activeTab === 'lessons' && (
@@ -1294,7 +1791,7 @@ function App() {
                   <h2>{lessonExercises[lessonQuestionIndex].q}</h2>
                 </div>
                 <div className="lesson-options">
-                  {lessonExercises[lessonQuestionIndex].opts.map((option) => {
+                  {getFourQuizOptions(lessonExercises[lessonQuestionIndex]).map((option) => {
                     const exercise = lessonExercises[lessonQuestionIndex]
                     const optionState = lessonFeedback
                       ? option === exercise.ans
@@ -1386,8 +1883,86 @@ function App() {
           </section>
         )}
 
+        {dailyActivityOpen && (
+          <div
+            className="settings-overlay activity-overlay"
+            role="presentation"
+            onMouseDown={() => setDailyActivityOpen(false)}
+          >
+            <section
+              className="daily-activity-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="activity-title"
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+              <header className="daily-activity-header">
+                <div className="daily-activity-title">
+                  <span className="daily-activity-calendar"><FlatIcon name="calendar" /></span>
+                  <div>
+                    <h2 id="activity-title">Kunlik faollik</h2>
+                    <p>Har kuni dars bajarib, streakni davom ettiring!</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="daily-activity-close"
+                  onClick={() => setDailyActivityOpen(false)}
+                  aria-label="Kunlik faollikni yopish"
+                >
+                  ×
+                </button>
+              </header>
+
+              <div className="daily-activity-summary">
+                <div>
+                  <span className="activity-flame">🔥</span>
+                  <strong>{streak}-kun</strong>
+                  <small>Ketma-ket kun</small>
+                </div>
+                <div>
+                  <span className="activity-gift">🎁</span>
+                  <strong>+{dailyXp} XP</strong>
+                  <small>Bugungi mukofot</small>
+                </div>
+              </div>
+
+              <div className="daily-activity-week">
+                {activityWeek.map((item) => (
+                  <div key={item.dateKey} className={item.isToday ? 'today' : ''}>
+                    <span>{item.label}</span>
+                    <button
+                      type="button"
+                      className={item.completed ? 'completed' : ''}
+                      aria-label={`${item.day} ${item.completed ? 'faol kun' : 'haligacha faol emas'}`}
+                    >
+                      {item.completed ? '✓' : ''}
+                    </button>
+                    <small>{item.day}</small>
+                  </div>
+                ))}
+              </div>
+
+              <div className="weekly-goal">
+                <div className="weekly-goal-heading">
+                  <span>🏆</span>
+                  <strong>7 kun ketma-ket — yangi daraja!</strong>
+                  <b>{Math.min(activityWeek.filter((item) => item.completed).length, 7)}/7</b>
+                </div>
+                <div className="weekly-goal-track">
+                  <span style={{ width: `${Math.min(activityWeek.filter((item) => item.completed).length / 7 * 100, 100)}%` }} />
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
         {settingsOpen && (
-          <div className="settings-overlay" role="presentation" onMouseDown={() => setSettingsOpen(false)}>
+          <div
+            className={`settings-overlay ${profileOpen ? 'profile-settings-overlay' : ''}`}
+            role="presentation"
+            onMouseDown={() => setSettingsOpen(false)}
+          >
             <section
               className="settings-modal"
               role="dialog"
@@ -1464,7 +2039,9 @@ function App() {
                   {quizSoundEnabled ? 'Yoniq' : 'O‘chiq'}
                 </button>
               </div>
-              <div className="settings-credit">by Zizu</div>
+              <div className="settings-credit">
+                by Zizu · <a href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">Pen-swirl icon by Flaticon</a>
+              </div>
             </section>
           </div>
         )}
@@ -1508,7 +2085,7 @@ function App() {
                 {questionRest.length > 0 && ` ${questionRest.join(' ')}`}
               </h2>
               <div className="quiz-options">
-                {activeQuestion.opts.map((opt, i) => {
+                {getFourQuizOptions(activeQuestion).map((opt, i) => {
                   const isCorrectOption = opt === activeQuestion.ans
                   const isSelectedOption = opt === selectedAnswer
                   const optionState = feedback
@@ -1542,7 +2119,11 @@ function App() {
                     <FlatIcon
                       name={selectedAnswer === activeQuestion.ans ? 'correct' : 'incorrect'}
                     />
-                    {feedback}
+                    <span>
+                      {feedback}
+                      <br />
+                      <strong>Tushuntirish:</strong> {getQuizExplanation()}
+                    </span>
                   </div>
                   <button className="next-btn" onClick={nextQuestion}>
                     {qIndex + 1 >= current.quizzes.length || quizHearts === 0
@@ -1637,6 +2218,28 @@ function App() {
           </button>
         )}
       </main>
+      {activeTab !== 'notes' && !profileOpen && (
+        <aside className="desktop-notes-rail" aria-label="Yondaftarcha">
+          <section className="desktop-notes-card">
+            <header>
+              <FlatIcon name="notes" />
+              <div>
+                <h2>Yondaftarcha</h2>
+                <p>Qaydlaringiz shu yerda saqlanadi</p>
+              </div>
+            </header>
+            <textarea
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              placeholder="So‘z, qoida yoki eslatma yozing..."
+              aria-label="Yondaftarcha qaydlari"
+            />
+            <button type="button" onClick={() => setActiveTab('notes')}>
+              To‘liq yondaftarchani ochish →
+            </button>
+          </section>
+        </aside>
+      )}
       </div>
     </>
   )
