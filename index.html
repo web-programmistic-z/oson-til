@@ -28,7 +28,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Oson Til interaktiv til o‘rganish platformasi" />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Oson Til — AI yordamida til o‘rganish" />
     <meta name="twitter:description" content="Arab, ingliz, rus va o‘zbek tillarini sun’iy intellekt yordamida oson va tez o‘rganing." />
     <meta name="twitter:image" content="https://osontil.vercel.app/social-preview.svg" />
@@ -53,6 +53,13 @@
             "url": "https://osontil.vercel.app/"
           }
         ]
+      }
+    </script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready()
+        window.Telegram.WebApp.expand()
       }
     </script>
   </head>
