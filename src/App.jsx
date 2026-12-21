@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
+import lingvoAiImage from './assets/lingvo-ai.png'
 
 const courseData = {
   ar: {
@@ -65,15 +66,36 @@ const courseData = {
       { id: 3, title: '3-dars: Oddiy gaplar', desc: 'Oddiy kundalik gaplarni o‘rganish.' },
     ],
     words: [
-      { word: 'Hello', read: 'Helou', meaning: 'Salom' },
-      { word: 'Book', read: 'Buk', meaning: 'Kitob' },
-      { word: 'Knowledge', read: 'Nolij', meaning: 'Bilim' },
-      { word: 'Success', read: 'Sakses', meaning: 'Muvaffaqiyat' },
-      { word: 'Water', read: 'Uoter', meaning: 'Suv' },
-      { word: 'House', read: 'Haus', meaning: 'Uy' },
-      { word: 'Friend', read: 'Frend', meaning: "Do'st" },
-      { word: 'School', read: 'Skul', meaning: 'Maktab' },
-      { word: 'Food', read: 'Fud', meaning: 'Ovqat' },
+      { category: 'Salomlashuv', word: 'Hello', read: 'Helou', meaning: 'Salom' },
+      { category: 'Salomlashuv', word: 'Good morning', read: 'Gud morning', meaning: 'Xayrli tong' },
+      { category: 'Salomlashuv', word: 'Goodbye', read: 'Gudbay', meaning: 'Xayr' },
+      { category: 'Salomlashuv', word: 'Please', read: 'Pliiz', meaning: 'Iltimos' },
+      { category: 'Salomlashuv', word: 'Thank you', read: 'Senkyu', meaning: 'Rahmat' },
+      { category: 'Maktab', word: 'Book', read: 'Buk', meaning: 'Kitob' },
+      { category: 'Maktab', word: 'Knowledge', read: 'Nolij', meaning: 'Bilim' },
+      { category: 'Maktab', word: 'Student', read: 'Styudent', meaning: 'Talaba' },
+      { category: 'Maktab', word: 'Teacher', read: 'Tichr', meaning: 'O‘qituvchi' },
+      { category: 'Maktab', word: 'School', read: 'Skul', meaning: 'Maktab' },
+      { category: 'Maktab', word: 'Pen', read: 'Pen', meaning: 'Ruchka' },
+      { category: 'Maktab', word: 'Notebook', read: 'Noutbuk', meaning: 'Daftar' },
+      { category: 'Umumiy', word: 'Success', read: 'Sakses', meaning: 'Muvaffaqiyat' },
+      { category: 'Umumiy', word: 'Friend', read: 'Frend', meaning: "Do'st" },
+      { category: 'Umumiy', word: 'Family', read: 'Familiy', meaning: 'Oila' },
+      { category: 'Umumiy', word: 'Work', read: 'Vork', meaning: 'Ish' },
+      { category: 'Umumiy', word: 'Time', read: 'Taym', meaning: 'Vaqt' },
+      { category: 'Kundalik', word: 'Water', read: 'Uoter', meaning: 'Suv' },
+      { category: 'Kundalik', word: 'House', read: 'Haus', meaning: 'Uy' },
+      { category: 'Kundalik', word: 'Food', read: 'Fud', meaning: 'Ovqat' },
+      { category: 'Kundalik', word: 'Apple', read: 'Eppl', meaning: 'Olma' },
+      { category: 'Kundalik', word: 'Milk', read: 'Milk', meaning: 'Sut' },
+      { category: 'Kundalik', word: 'Bread', read: 'Bred', meaning: 'Non' },
+      { category: 'Kundalik', word: 'Road', read: 'Roud', meaning: 'Yo‘l' },
+      { category: 'Kundalik', word: 'Car', read: 'Kar', meaning: 'Mashina' },
+      { category: 'Tabiat', word: 'Sun', read: 'San', meaning: 'Quyosh' },
+      { category: 'Tabiat', word: 'Moon', read: 'Mun', meaning: 'Oy' },
+      { category: 'Tabiat', word: 'Flower', read: 'Flauor', meaning: 'Gul' },
+      { category: 'Tabiat', word: 'Tree', read: 'Tri', meaning: 'Daraxt' },
+      { category: 'Tabiat', word: 'Sky', read: 'Skay', meaning: 'Osmon' },
     ],
     quizzes: [
       { q: '«Knowledge» so‘zining ma’nosi nima?', opts: ['Kitob', 'Bilim', 'Maktab'], ans: 'Bilim' },
@@ -100,15 +122,36 @@ const courseData = {
       { id: 3, title: '3-dars: Oddiy gaplar', desc: 'Do‘konda va ko‘chada kerak bo‘ladigan iboralar.' },
     ],
     words: [
-      { word: 'Привет', read: 'Privet', meaning: 'Salom' },
-      { word: 'Спасибо', read: 'Spasibo', meaning: 'Rahmat' },
-      { word: 'Книга', read: 'Kniga', meaning: 'Kitob' },
-      { word: 'Урок', read: 'Urok', meaning: 'Dars' },
-      { word: 'Вода', read: 'Voda', meaning: 'Suv' },
-      { word: 'Дом', read: 'Dom', meaning: 'Uy' },
-      { word: 'Друг', read: 'Drug', meaning: "Do'st" },
-      { word: 'Школа', read: 'Shkola', meaning: 'Maktab' },
-      { word: 'Еда', read: 'Yeda', meaning: 'Ovqat' },
+      { category: 'Salomlashuv', word: 'Привет', read: 'Privet', meaning: 'Salom' },
+      { category: 'Salomlashuv', word: 'Доброе утро', read: 'Dobroye utro', meaning: 'Xayrli tong' },
+      { category: 'Salomlashuv', word: 'До свидания', read: 'Do svidaniya', meaning: 'Xayr' },
+      { category: 'Salomlashuv', word: 'Пожалуйста', read: 'Pozhaluysta', meaning: 'Iltimos' },
+      { category: 'Salomlashuv', word: 'Спасибо', read: 'Spasibo', meaning: 'Rahmat' },
+      { category: 'Maktab', word: 'Книга', read: 'Kniga', meaning: 'Kitob' },
+      { category: 'Maktab', word: 'Урок', read: 'Urok', meaning: 'Dars' },
+      { category: 'Maktab', word: 'Школа', read: 'Shkola', meaning: 'Maktab' },
+      { category: 'Maktab', word: 'Учитель', read: 'Uchitel', meaning: 'O‘qituvchi' },
+      { category: 'Maktab', word: 'Ученик', read: 'Uchenik', meaning: 'O‘quvchi' },
+      { category: 'Maktab', word: 'Ручка', read: 'Ruchka', meaning: 'Ruchka' },
+      { category: 'Maktab', word: 'Тетрадь', read: 'Tetrad', meaning: 'Daftar' },
+      { category: 'Umumiy', word: 'Друг', read: 'Drug', meaning: "Do'st" },
+      { category: 'Umumiy', word: 'Семья', read: 'Semya', meaning: 'Oila' },
+      { category: 'Umumiy', word: 'Работа', read: 'Rabota', meaning: 'Ish' },
+      { category: 'Umumiy', word: 'Успех', read: 'Uspeh', meaning: 'Muvaffaqiyat' },
+      { category: 'Umumiy', word: 'Время', read: 'Vremya', meaning: 'Vaqt' },
+      { category: 'Kundalik', word: 'Вода', read: 'Voda', meaning: 'Suv' },
+      { category: 'Kundalik', word: 'Дом', read: 'Dom', meaning: 'Uy' },
+      { category: 'Kundalik', word: 'Еда', read: 'Yeda', meaning: 'Ovqat' },
+      { category: 'Kundalik', word: 'Яблоко', read: 'Yabloko', meaning: 'Olma' },
+      { category: 'Kundalik', word: 'Молоко', read: 'Moloko', meaning: 'Sut' },
+      { category: 'Kundalik', word: 'Хлеб', read: 'Hleb', meaning: 'Non' },
+      { category: 'Kundalik', word: 'Дорога', read: 'Doroga', meaning: 'Yo‘l' },
+      { category: 'Kundalik', word: 'Машина', read: 'Mashina', meaning: 'Mashina' },
+      { category: 'Tabiat', word: 'Солнце', read: 'Solntse', meaning: 'Quyosh' },
+      { category: 'Tabiat', word: 'Луна', read: 'Luna', meaning: 'Oy' },
+      { category: 'Tabiat', word: 'Цветок', read: 'Tsvetok', meaning: 'Gul' },
+      { category: 'Tabiat', word: 'Дерево', read: 'Derevo', meaning: 'Daraxt' },
+      { category: 'Tabiat', word: 'Небо', read: 'Nebo', meaning: 'Osmon' },
     ],
     quizzes: [
       { q: '«Книга» so‘zi o‘zbek tilida nima degani?', opts: ['Dars', 'Kitob', 'Salom'], ans: 'Kitob' },
@@ -208,9 +251,10 @@ const unitLessonNames = {
 const flatIconArt = {
   brand: (
     <>
-      <circle cx="12" cy="12" r="10" fill="#58cc02" />
-      <circle cx="12" cy="12" r="6.2" fill="#ffffff" />
-      <path d="m12 7.4 1.25 2.55 2.82.41-2.04 1.98.48 2.8L12 13.86l-2.51 1.28.48-2.8-2.04-1.98 2.82-.41z" fill="#58cc02" />
+      <path d="M4.2 16.8 14.9 6.1a2.15 2.15 0 0 1 3.04 0l1.96 1.96a2.15 2.15 0 0 1 0 3.04L9.2 21.4l-5.55.55z" fill="#10b981" />
+      <path d="m14.9 6.1 4.1 4.1M9.2 21.4l-1.55-4.9M7.65 16.5l12.25-12.25" fill="none" stroke="#064e3b" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="10.65" cy="18.15" r=".85" fill="#ffffff" />
+      <path d="M3.1 21.95c2.25-.3 3.7-.05 5.15.75-2.25.8-4.15.75-5.15-.75z" fill="#60a5fa" />
     </>
   ),
   lessons: (
@@ -294,10 +338,16 @@ const FlatIcon = ({ name, className = '' }) => (
   </svg>
 )
 
-const playQuizSound = (isCorrect) => {
-  if (!window.AudioContext) return
+const playQuizSound = (isCorrect, enabled = true) => {
+  if (!enabled) return
 
-  const audioContext = new window.AudioContext()
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext
+  if (!AudioContextClass) return
+
+  const audioContext = new AudioContextClass()
+  if (audioContext.state === 'suspended') {
+    void audioContext.resume()
+  }
   const oscillator = audioContext.createOscillator()
   const gain = audioContext.createGain()
   const startTime = audioContext.currentTime
@@ -320,6 +370,7 @@ const playQuizSound = (isCorrect) => {
 function App() {
   const [selectedLang, setSelectedLang] = useState('ar')
   const [activeTab, setActiveTab] = useState('lessons')
+  const [introVisible, setIntroVisible] = useState(true)
   const [wordCategory, setWordCategory] = useState('Barchasi')
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem('osontil_theme')
@@ -342,6 +393,17 @@ function App() {
   const [quizHearts, setQuizHearts] = useState(5)
   const [quizCorrect, setQuizCorrect] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [assistantInput, setAssistantInput] = useState('')
+  const [assistantMessages, setAssistantMessages] = useState([
+    {
+      role: 'assistant',
+      text: 'Salom! Men Lingvo AI yordamchisiman. Sayt, darslar yoki lug‘at bo‘yicha savolingizni yozing.',
+    },
+  ])
+  const [quizSoundEnabled, setQuizSoundEnabled] = useState(() =>
+    localStorage.getItem('osontil_quiz_sound') !== 'false'
+  )
   const [lessonLockEnabled, setLessonLockEnabled] = useState(() =>
     localStorage.getItem('osontil_lesson_lock') !== 'false'
   )
@@ -390,6 +452,15 @@ function App() {
   useEffect(() => {
     localStorage.setItem('osontil_lesson_lock', lessonLockEnabled ? 'true' : 'false')
   }, [lessonLockEnabled])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_quiz_sound', quizSoundEnabled ? 'true' : 'false')
+  }, [quizSoundEnabled])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIntroVisible(false), 3000)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   const current = courseData[selectedLang]
   const activeQuestion = current.quizzes[qIndex]
@@ -476,6 +547,12 @@ function App() {
       }
     }
 
+    const isMobileDevice = window.matchMedia('(max-width: 768px)').matches
+    if (isMobileDevice && 'speechSynthesis' in window) {
+      fallbackToBrowser()
+      return
+    }
+
     const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${shortLang}&q=${encodeURIComponent(spokenText)}`
     const audio = new Audio(url)
     let fallbackStarted = false
@@ -527,7 +604,7 @@ function App() {
     const correctAns = current.quizzes[qIndex].ans
     const isCorrect = opt === correctAns
     setSelectedAnswer(opt)
-    playQuizSound(isCorrect)
+    playQuizSound(isCorrect, quizSoundEnabled)
 
     if (isCorrect) {
       setFeedback("To'g'ri javob! +10 ball")
@@ -582,7 +659,7 @@ function App() {
     const exercise = lessonExercises[lessonQuestionIndex]
     const isCorrect = option === exercise.ans
     setLessonAnswer(option)
-    playQuizSound(isCorrect)
+    playQuizSound(isCorrect, quizSoundEnabled)
 
     if (isCorrect) {
       setLessonFeedback('correct')
@@ -617,20 +694,116 @@ function App() {
     setLessonFinished(false)
   }
 
+  const getAssistantReply = (question) => {
+    const query = question.toLocaleLowerCase()
+
+    if (/sozlama|settings|mavzu|theme/.test(query)) {
+      setSettingsOpen(true)
+      return 'Sozlamalarni ochdim. Bu yerdan sayt mavzusini, darslar qulflanishini va test ovozini o‘zgartirishingiz mumkin.'
+    }
+
+    if (/lug'at|lug‘at|lugat|dictionary/.test(query)) {
+      setWordCategory('Barchasi')
+      setActiveTab('dictionary')
+      return `“${current.name}” lug‘atini ochdim. So‘zlarni qidirib, tarjima va talaffuzini ko‘rishingiz mumkin.`
+    }
+
+    if (/test|quiz/.test(query)) {
+      startQuiz()
+      return 'Testlar bo‘limini ochdim. Javob variantini tanlab, bilimingizni tekshiring!'
+    }
+
+    if (/qayd|eslatma|yondaftarcha|note/.test(query)) {
+      setActiveTab('notes')
+      return 'Yondaftarchani ochdim. Qaydlaringiz avtomatik saqlanadi.'
+    }
+
+    if (/dars|lesson/.test(query)) {
+      setActiveTab('lessons')
+      return `“${current.name}” darslari ochildi. Dars bo‘limini tanlab, o‘rganishni boshlang.`
+    }
+
+    if (/ball|xp|score/.test(query)) {
+      return `Sizda hozir ${score} ball bor. Dars va testlarni bajarib, yana ball to‘plashingiz mumkin.`
+    }
+
+    const requestedCourse = Object.entries(courseData).find(([, course]) =>
+      query.includes(course.name.toLocaleLowerCase())
+    )?.[1] || current
+    const matchingWord = requestedCourse.words.find((item) =>
+      [item.word, item.read, item.meaning].some((value) =>
+        query.includes(value.toLocaleLowerCase())
+      )
+    )
+
+    if (matchingWord) {
+      return `${matchingWord.word} (${matchingWord.read}) — ${matchingWord.meaning}.`
+    }
+
+    if (/til|language/.test(query)) {
+      const languages = Object.values(courseData).map((course) => course.name).join(', ')
+      return `Saytda quyidagi kurslar bor: ${languages}. Chap menyudan tilni tanlashingiz mumkin.`
+    }
+
+    return 'Men Oson Til saytidan foydalanishda yordam beraman: darslar, lug‘at, testlar, yondaftarcha va sozlamalar haqida so‘rashingiz mumkin. Masalan, “kitob tarjimasi” yoki “testlarni och”.'
+  }
+
+  const sendAssistantMessage = (event) => {
+    event.preventDefault()
+    const question = assistantInput.trim()
+    if (!question) return
+
+    const reply = getAssistantReply(question)
+    setAssistantMessages((messages) => [
+      ...messages,
+      { role: 'user', text: question },
+      { role: 'assistant', text: reply },
+    ])
+    setAssistantInput('')
+  }
+
   return (
-    <div
-      className="lms-container"
-      style={{
-        '--lang-accent': current.accent,
-        '--lang-accent-dark': current.accentDark,
-        '--brand-blue': '#60a5fa',
-      }}
-    >
+    <>
+      {introVisible && (
+        <div className="intro-splash" role="status" aria-label="Oson Til">
+          <div className="intro-brand">
+            <FlatIcon name="brand" />
+            <svg className="intro-name" viewBox="0 0 500 120" role="img" aria-label="Oson Til">
+              <text
+                className="intro-name-outline"
+                x="250"
+                y="78"
+                textAnchor="middle"
+                pathLength="100"
+              >
+                Oson Til
+              </text>
+              <text
+                className="intro-name-fill"
+                x="250"
+                y="78"
+                textAnchor="middle"
+              >
+                Oson Til
+              </text>
+              <circle className="intro-pen" cx="42" cy="78" r="4" />
+            </svg>
+          </div>
+        </div>
+      )}
+      <div
+        className="lms-container"
+        style={{
+          '--lang-accent': current.accent,
+          '--lang-accent-dark': current.accentDark,
+          '--brand-blue': '#60a5fa',
+        }}
+      >
       {/* CHAP TOMONDAGI MENYU */}
       <aside className="sidebar">
         <div className="brand-logo">
           <FlatIcon name="brand" />
-          <span className="brand-name">OSON TIL</span>
+          <span className="brand-name">Oson Til</span>
         </div>
 
         <div className="menu-label">Tillar</div>
@@ -747,7 +920,7 @@ function App() {
               </div>
               <div className="learning-stat">
                 <span className="learning-stat-icon">❤️</span>
-                <span><strong>{hearts}</strong> hayot</span>
+                <span><strong>{hearts}</strong> jon</span>
               </div>
               <div className="learning-stat">
                 <span className="learning-stat-icon">⭐</span>
@@ -864,7 +1037,7 @@ function App() {
               <div className="practice-progress">
                 <span style={{ width: `${((lessonQuestionIndex + 1) / lessonExercises.length) * 100}%` }} />
               </div>
-              <div className="practice-hearts">❤️ {hearts}</div>
+              <div className="practice-hearts">❤️ {hearts} jon</div>
             </div>
 
             {lessonFinished ? (
@@ -1041,6 +1214,23 @@ function App() {
                   {lessonLockEnabled ? 'Qulflangan' : 'Qulfsiz'}
                 </button>
               </div>
+              <div className="settings-row">
+                <div>
+                  <strong>Test ovozi</strong>
+                  <p>To‘g‘ri yoki noto‘g‘ri javob ovozini yoqing yoki o‘chiring.</p>
+                </div>
+                <button
+                  type="button"
+                  className={`settings-lock-toggle ${quizSoundEnabled ? 'active' : ''}`}
+                  onClick={() => setQuizSoundEnabled((value) => !value)}
+                  role="switch"
+                  aria-checked={quizSoundEnabled}
+                >
+                  <span />
+                  {quizSoundEnabled ? 'Yoniq' : 'O‘chiq'}
+                </button>
+              </div>
+              <div className="settings-credit">by Zizu</div>
             </section>
           </div>
         )}
@@ -1056,7 +1246,7 @@ function App() {
               </p>
               <div className="result-stats">
                 <span><strong>{quizCorrect * 10}</strong> XP</span>
-                <span><strong>{quizHearts}</strong> hayot</span>
+                <span><strong>{quizHearts}</strong> jon</span>
               </div>
               <div className="quiz-result-actions">
                 <button type="button" className="next-btn" onClick={startQuiz}>
@@ -1073,7 +1263,7 @@ function App() {
                 <span className="quiz-kicker">TO‘G‘RI JAVOBNI TANLANG</span>
                 <div className="quiz-status">
                   <span className="quiz-progress">{qIndex + 1} / {current.quizzes.length}</span>
-                  <span className="quiz-hearts">❤️ {quizHearts}</span>
+                  <span className="quiz-hearts">❤️ {quizHearts} jon</span>
                 </div>
               </div>
               <div className="quiz-progress-track">
@@ -1130,8 +1320,63 @@ function App() {
             </section>
           )
         )}
+
+        {assistantOpen && (
+          <section
+            id="lingvo-ai-chat"
+            className="lingvo-chat"
+            role="dialog"
+            aria-label="Lingvo AI yordamchisi"
+          >
+            <header className="lingvo-chat-header">
+              <img src={lingvoAiImage} alt="" />
+              <div>
+                <strong>Lingvo AI</strong>
+                <span>Sayt yordamchisi</span>
+              </div>
+              <button
+                type="button"
+                className="lingvo-chat-close"
+                onClick={() => setAssistantOpen(false)}
+                aria-label="Lingvo AI oynasini yopish"
+              >
+                ×
+              </button>
+            </header>
+            <div className="lingvo-chat-messages" aria-live="polite">
+              {assistantMessages.map((message, index) => (
+                <p key={`${message.role}-${index}`} className={`lingvo-message ${message.role}`}>
+                  {message.text}
+                </p>
+              ))}
+            </div>
+            <form className="lingvo-chat-form" onSubmit={sendAssistantMessage}>
+              <input
+                type="text"
+                value={assistantInput}
+                onChange={(event) => setAssistantInput(event.target.value)}
+                placeholder="Savolingizni yozing..."
+                aria-label="Lingvo AI uchun savol"
+              />
+              <button type="submit" aria-label="Savolni yuborish">➤</button>
+            </form>
+          </section>
+        )}
+
+        <button
+          type="button"
+          className="lingvo-launcher"
+          onClick={() => setAssistantOpen((open) => !open)}
+          aria-expanded={assistantOpen}
+          aria-controls="lingvo-ai-chat"
+          aria-label="Lingvo AI yordamchisi"
+        >
+          <span className="lingvo-launcher-label" aria-hidden="true">Lingvo AI</span>
+          <img src={lingvoAiImage} alt="" />
+        </button>
       </main>
-    </div>
+      </div>
+    </>
   )
 }
 
