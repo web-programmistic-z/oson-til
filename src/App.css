@@ -1321,6 +1321,16 @@ body {
   padding-bottom: 4px;
 }
 
+.dictionary-audio-notice {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .word-category-btn {
   flex: 0 0 auto;
   padding: 9px 14px;

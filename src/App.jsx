@@ -496,33 +496,48 @@ const FlatIcon = ({ name, className = '' }) => (
   </svg>
 )
 
-const playQuizSound = (isCorrect, enabled = true) => {
+const playQuizSound = (isCorrect, enabled = true, audioContextRef) => {
   if (!enabled) return
 
   const AudioContextClass = window.AudioContext || window.webkitAudioContext
   if (!AudioContextClass) return
 
-  const audioContext = new AudioContextClass()
-  if (audioContext.state === 'suspended') {
-    void audioContext.resume()
+  if (!audioContextRef.current || audioContextRef.current.state === 'closed') {
+    audioContextRef.current = new AudioContextClass()
   }
-  const oscillator = audioContext.createOscillator()
-  const gain = audioContext.createGain()
-  const startTime = audioContext.currentTime
+  const audioContext = audioContextRef.current
 
-  oscillator.type = 'sine'
-  oscillator.frequency.setValueAtTime(isCorrect ? 520 : 330, startTime)
-  oscillator.frequency.exponentialRampToValueAtTime(isCorrect ? 880 : 165, startTime + 0.18)
-  gain.gain.setValueAtTime(0.0001, startTime)
-  gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.02)
-  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22)
-  oscillator.connect(gain)
-  gain.connect(audioContext.destination)
-  oscillator.addEventListener('ended', () => {
-    void audioContext.close()
-  }, { once: true })
-  oscillator.start(startTime)
-  oscillator.stop(startTime + 0.23)
+  const playTone = () => {
+    if (audioContext.state !== 'running') return
+
+    const oscillator = audioContext.createOscillator()
+    const gain = audioContext.createGain()
+    const startTime = audioContext.currentTime
+
+    oscillator.type = 'sine'
+    oscillator.frequency.setValueAtTime(isCorrect ? 520 : 330, startTime)
+    oscillator.frequency.exponentialRampToValueAtTime(isCorrect ? 880 : 165, startTime + 0.18)
+    gain.gain.setValueAtTime(0.0001, startTime)
+    gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22)
+    oscillator.connect(gain)
+    gain.connect(audioContext.destination)
+    oscillator.addEventListener('ended', () => {
+      oscillator.disconnect()
+      gain.disconnect()
+    }, { once: true })
+    oscillator.start(startTime)
+    oscillator.stop(startTime + 0.23)
+  }
+
+  if (audioContext.state !== 'running') {
+    void audioContext.resume()
+      .then(playTone)
+      .catch((error) => console.error('Test ovozini ishga tushirib bo‘lmadi:', error))
+    return
+  }
+
+  playTone()
 }
 
 const getLocalDateKey = (date) => [
@@ -570,9 +585,11 @@ const optimizeProfileImage = (file) => new Promise((resolve, reject) => {
 
 function App() {
   const [selectedLang, setSelectedLang] = useState('ar')
+  const quizAudioContextRef = useRef(null)
   const [activeTab, setActiveTab] = useState('lessons')
   const [introVisible, setIntroVisible] = useState(true)
   const [wordCategory, setWordCategory] = useState('Barchasi')
+  const [dictionaryAudioNotice, setDictionaryAudioNotice] = useState('')
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem('osontil_theme')
     return ['white', 'gray', 'dark'].includes(savedTheme) ? savedTheme : 'white'
@@ -748,13 +765,28 @@ function App() {
   const current = courseData[selectedLang]
   const activeQuestion = current.quizzes[qIndex]
   const getFourQuizOptions = (question) => {
-    const options = question.opts.includes(question.ans)
-      ? [...question.opts]
-      : [...question.opts, question.ans]
-    const candidates = [
-      ...current.quizzes.flatMap((item) => [...item.opts, item.ans]),
-      ...current.words.flatMap((item) => [item.word, item.read, item.meaning]),
-    ]
+    const options = [...new Set([...question.opts, question.ans])].slice(0, 4)
+    const fields = ['word', 'read', 'meaning']
+    const matchingField = fields.find((field) =>
+      current.words.some((item) => item[field] === question.ans))
+    const optionFieldMatches = fields
+      .map((field) => ({
+        field,
+        matches: options.filter((option) => current.words.some((item) => item[field] === option)).length,
+      }))
+      .sort((a, b) => b.matches - a.matches)
+    const bestField = matchingField || (optionFieldMatches[0]?.matches ? optionFieldMatches[0].field : null)
+    const getScript = (value) => {
+      if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(value)) return 'arabic'
+      if (/[\u0400-\u04FF]/.test(value)) return 'cyrillic'
+      return 'latin'
+    }
+    const candidates = bestField
+      ? current.words.map((item) => item[bestField])
+      : [
+        ...current.quizzes.flatMap((item) => [...item.opts, item.ans]),
+        ...current.words.flatMap((item) => [item.word, item.read, item.meaning]),
+      ].filter((candidate) => getScript(candidate) === getScript(question.ans))
 
     for (const candidate of candidates) {
       if (!options.includes(candidate)) options.push(candidate)
@@ -775,9 +807,9 @@ function App() {
   // Ovozli o'qish funksiyasi
   const speakWord = (text, langCode) => {
     let spokenText = text
-    let shortLang = langCode.split('-')[0]
+    let speechLang = langCode
 
-    if (shortLang === 'uz') {
+    if (speechLang.startsWith('uz')) {
       spokenText = text
         .replace(/o(?:‘|’|ʻ|')/gi, 'у')
         .replace(/g(?:‘|’|ʻ|')/gi, 'г')
@@ -807,72 +839,45 @@ function App() {
         .replace(/v/gi, 'в')
         .replace(/y/gi, 'й')
         .replace(/z/gi, 'з')
-      shortLang = 'ru'
+      speechLang = 'ru-RU'
     }
 
-    const fallbackToBrowser = () => {
-      if (!('speechSynthesis' in window)) return
-
-      window.speechSynthesis.cancel()
-      const utterance = new SpeechSynthesisUtterance(spokenText)
-      utterance.lang = langCode
-      utterance.rate = 0.85
-      utterance.pitch = 1
-
-      const speakWithAvailableVoice = () => {
-        const voices = window.speechSynthesis.getVoices()
-        const exactVoice = voices.find((item) =>
-          item.lang.toLowerCase().replace('_', '-') === langCode.toLowerCase()
-        )
-        const languageVoice = voices.find((item) =>
-          item.lang.toLowerCase().startsWith(shortLang.toLowerCase())
-        )
-
-        if (exactVoice || languageVoice) {
-          utterance.voice = exactVoice || languageVoice
-        }
-        window.speechSynthesis.speak(utterance)
-      }
-
-      if (window.speechSynthesis.getVoices().length) {
-        speakWithAvailableVoice()
-      } else {
-        window.speechSynthesis.addEventListener(
-          'voiceschanged',
-          speakWithAvailableVoice,
-          { once: true }
-        )
-        window.setTimeout(speakWithAvailableVoice, 500)
-      }
-    }
-
-    const isMobileDevice = window.matchMedia('(max-width: 768px)').matches
-    if (isMobileDevice && 'speechSynthesis' in window) {
-      fallbackToBrowser()
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setDictionaryAudioNotice('Bu brauzer ovozli o‘qishni qo‘llamaydi.')
       return
     }
 
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${shortLang}&q=${encodeURIComponent(spokenText)}`
-    const audio = new Audio(url)
-    let fallbackStarted = false
+    const synthesis = window.speechSynthesis
+    synthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(spokenText)
+    const normalizedLang = speechLang.toLowerCase()
+    const shortLang = normalizedLang.split('-')[0]
+    const voices = synthesis.getVoices()
+    const voice = voices.find((item) =>
+      item.lang.toLowerCase().replace('_', '-') === normalizedLang
+    ) || voices.find((item) =>
+      item.lang.toLowerCase().startsWith(shortLang)
+    )
 
-    const startBrowserFallback = () => {
-      if (fallbackStarted) return
-      fallbackStarted = true
-      window.clearTimeout(fallbackTimer)
-      audio.pause()
-      fallbackToBrowser()
+    if (!voice && voices.length) {
+      const languageNames = { ar: 'Arabcha', en: 'Inglizcha', ru: 'Ruscha', uz: 'O‘zbekcha' }
+      setDictionaryAudioNotice(
+        `${languageNames[langCode.split('-')[0]] || langCode} ovozi qurilmada topilmadi. Windows sozlamalaridan shu til uchun nutq ovozini o‘rnating.`
+      )
+      return
     }
 
-    const fallbackTimer = window.setTimeout(startBrowserFallback, 1800)
-    audio.addEventListener('ended', () => window.clearTimeout(fallbackTimer), { once: true })
-    audio.addEventListener('error', startBrowserFallback, { once: true })
-    audio.play()
-      .catch(startBrowserFallback)
+    setDictionaryAudioNotice('')
+    utterance.lang = speechLang
+    utterance.rate = 0.85
+    utterance.pitch = 1
+    if (voice) utterance.voice = voice
+    synthesis.speak(utterance)
   }
 
   const handleLangChange = (id) => {
     setSelectedLang(id)
+    setDictionaryAudioNotice('')
     setQIndex(0)
     setFeedback('')
     setSelectedAnswer('')
@@ -914,7 +919,7 @@ function App() {
     const correctAns = current.quizzes[qIndex].ans
     const isCorrect = opt === correctAns
     setSelectedAnswer(opt)
-    playQuizSound(isCorrect, quizSoundEnabled)
+    playQuizSound(isCorrect, quizSoundEnabled, quizAudioContextRef)
 
     if (isCorrect) {
       setFeedback("To'g'ri javob! +10 ball")
@@ -1011,7 +1016,7 @@ function App() {
     const exercise = lessonExercises[lessonQuestionIndex]
     const isCorrect = option === exercise.ans
     setLessonAnswer(option)
-    playQuizSound(isCorrect, quizSoundEnabled)
+    playQuizSound(isCorrect, quizSoundEnabled, quizAudioContextRef)
 
     if (isCorrect) {
       setLessonFeedback('correct')
@@ -1863,6 +1868,9 @@ function App() {
                   </button>
                 ))}
               </div>
+            )}
+            {dictionaryAudioNotice && (
+              <p className="dictionary-audio-notice" role="status">{dictionaryAudioNotice}</p>
             )}
             <div className="words-grid">
               {visibleWords.map((item, idx) => (
