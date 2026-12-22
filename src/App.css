@@ -321,7 +321,27 @@ body {
   animation: iconSpinSoft 4s ease-in-out infinite;
 }
 
+.puzzle-menu-item {
+  width: 100%;
+}
+
+.puzzle-menu-item .flat-icon {
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  border: 1px solid rgba(72, 173, 13, 0.28);
+  border-radius: 50%;
+  background: rgba(240, 253, 244, 0.72);
+  box-shadow: 0 6px 18px rgba(72, 173, 13, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 .mobile-settings {
+  display: none;
+}
+
+.mobile-profile-actions {
   display: none;
 }
 
@@ -1917,6 +1937,94 @@ body {
   background: #116c41;
 }
 
+.name-prompt-overlay {
+  position: fixed;
+  z-index: 600;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.34);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: overlayFade 0.18s ease;
+}
+
+.name-prompt {
+  width: min(380px, 100%);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 24px;
+  color: #1e293b;
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.28);
+  animation: modalEnter 0.22s ease;
+}
+
+.name-prompt h2 {
+  margin: 0 0 18px;
+  font-size: 21px;
+}
+
+.name-prompt form {
+  display: grid;
+  gap: 10px;
+}
+
+.name-prompt input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 11px 12px;
+  color: #1e293b;
+  font: inherit;
+}
+
+.name-prompt form button {
+  border: 1px solid #16a34a;
+  border-radius: 10px;
+  background: #16a34a;
+  padding: 11px 12px;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.name-prompt-skip {
+  width: 100%;
+  margin-top: 12px;
+  border: 0;
+  background: transparent;
+  padding: 8px;
+  color: #64748b;
+  cursor: pointer;
+  font: inherit;
+}
+
+.name-prompt-skip:hover {
+  color: #334155;
+}
+
+:root[data-theme="dark"] .name-prompt {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(17, 24, 39, 0.97);
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .name-prompt input {
+  border-color: #475569;
+  background: #1f2937;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .name-prompt-skip {
+  color: #94a3b8;
+}
+
 /* MOBIL VERSIYA */
 @media (max-width: 1100px) {
   .desktop-notes-rail {
@@ -2879,11 +2987,38 @@ body {
     display: none;
   }
 
-  .mobile-settings {
+  .mobile-profile-actions {
     position: fixed;
     z-index: 120;
     top: 12px;
     right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-profile-puzzle {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.46);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    font-size: 20px;
+  }
+
+  .mobile-profile-puzzle .flat-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mobile-settings {
+    position: relative;
     display: grid;
     width: 44px;
     height: 44px;
@@ -3534,10 +3669,19 @@ body {
   color: #fb7185;
   font-size: 18px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .profile-logout strong {
   margin-left: 8px;
+}
+
+.profile-logout .flat-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
 }
 
 .profile-logout:hover {
