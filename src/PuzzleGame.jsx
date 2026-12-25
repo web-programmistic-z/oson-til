@@ -60,7 +60,10 @@ const languageNames = {
 
 const normalizeWord = (word) => word
   .normalize('NFD')
-  .replace(/\p{M}/gu, '')
+  .replace(/\p{M}/gu, (mark) =>
+    mark === '\u0654' || mark === '\u0655' ? mark : ''
+  )
+  .normalize('NFC')
   .toLocaleLowerCase()
   .replace(/[^\p{L}]/gu, '')
 
@@ -298,14 +301,38 @@ function PuzzleGame({ language, onComplete }) {
     setFeedback('')
   }
 
+  const gameModeSelector = (
+    <div className="puzzle-mode-selector" role="group" aria-label="O‘yin turini tanlang">
+      <button
+        type="button"
+        className={`puzzle-mode-button ${activeGame === 'word' ? 'active' : ''}`}
+        onClick={() => setActiveGame('word')}
+        aria-pressed={activeGame === 'word'}
+      >
+        So‘z ulash
+      </button>
+      <button
+        type="button"
+        className={`puzzle-mode-button ${activeGame === 'memory' ? 'active' : ''}`}
+        onClick={() => setActiveGame('memory')}
+        aria-pressed={activeGame === 'memory'}
+      >
+        Mantiq o‘yini
+      </button>
+    </div>
+  )
+
   if (activeGame === 'memory') {
     return (
-      <MemoryCardGame
-        key={language}
-        language={language}
-        words={memoryCardWords}
-        onBack={() => setActiveGame('word')}
-      />
+      <div className="puzzle-game-mode-page">
+        {gameModeSelector}
+        <MemoryCardGame
+          key={language}
+          language={language}
+          words={memoryCardWords}
+          onBack={() => setActiveGame('word')}
+        />
+      </div>
     )
   }
 
@@ -313,17 +340,7 @@ function PuzzleGame({ language, onComplete }) {
     <section className={`puzzle-game puzzle-tone-${currentLevel.tone}`} aria-labelledby="puzzle-title">
       <header className="puzzle-game-heading">
         <div>
-          <div className="puzzle-game-kickers">
-            <span className="puzzle-game-kicker">SO‘Z ULASH</span>
-            <button
-              type="button"
-              className="puzzle-game-kicker-upcoming"
-              onClick={() => setActiveGame('memory')}
-              aria-label="Mantiq o‘yinini ochish"
-            >
-              MANTIQ O‘YINI
-            </button>
-          </div>
+          {gameModeSelector}
           <h2 id="puzzle-title">Harf ulab, so‘z toping</h2>
           <p>Harflarni tanlang yoki mobil qurilmada barmoq bilan ulab, yashirilgan so‘zlarni tuzing.</p>
         </div>

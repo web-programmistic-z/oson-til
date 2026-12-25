@@ -99,6 +99,14 @@ const flatIconArt = {
       <path d="M9 3H5a2 2 0 0 0-2 2v4h2.2a2.8 2.8 0 1 1 0 5.6H3V18a2 2 0 0 0 2 2h4v-2.2a2.8 2.8 0 1 1 5.6 0V20H18a2 2 0 0 0 2-2v-4h-2.2a2.8 2.8 0 1 1 0-5.6H20V5a2 2 0 0 0-2-2h-3.4v2.2a2.8 2.8 0 1 1-5.6 0z" fill="#48ad0d" />
     </>
   ),
+  game: (
+    <>
+      <path d="M7.2 7h9.6a4.5 4.5 0 0 1 4.4 3.6l1 5.2a2.8 2.8 0 0 1-4.7 2.5l-2.1-2H8.6l-2.1 2a2.8 2.8 0 0 1-4.7-2.5l1-5.2A4.5 4.5 0 0 1 7.2 7Z" fill="#8b5cf6" />
+      <path d="M7 10v4m-2-2h4" fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="1.8" />
+      <circle cx="16.5" cy="11" r="1.2" fill="#fbbf24" />
+      <circle cx="18.5" cy="13.5" r="1.2" fill="#34d399" />
+    </>
+  ),
   audio: (
     <>
       <path fill="#60a5fa" d="M3 9v6h4l5 4V5L7 9z" />

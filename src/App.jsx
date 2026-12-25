@@ -119,6 +119,9 @@ const shuffleItems = (items) => {
   return shuffledItems
 }
 
+const quizOptionsCache = new Map()
+const QUIZ_QUESTION_COUNT = 8
+
 const shuffleQuizQuestions = (questions, previousFirstQuestion) => {
   const shuffledQuestions = shuffleItems(questions)
   if (shuffledQuestions.length > 1 && shuffledQuestions[0].q === previousFirstQuestion) {
@@ -373,9 +376,15 @@ function App() {
 
   const current = courseData[selectedLang]
   const selectedProfileFrame = profileFrames.find((frame) => frame.id === profileFrameId)
-  const quizQuestionCount = quizQuestions.length || current.quizzes.length
+  const quizQuestionCount = quizQuestions.length || QUIZ_QUESTION_COUNT
   const activeQuestion = quizQuestions[qIndex] || current.quizzes[qIndex]
-  const getFourQuizOptions = (question) => {
+  const getFourQuizOptions = (question, quizIndex = null) => {
+    const targetSlots = [0, 1, 3, 2]
+    const targetSlot = quizIndex === null ? null : targetSlots[quizIndex % targetSlots.length]
+    const cacheKey = `${quizIndex ?? 'lesson'}\u0000${question.q}\u0000${question.ans}`
+    const cachedOptions = quizOptionsCache.get(cacheKey)
+    if (cachedOptions) return cachedOptions
+
     const options = [...new Set([...question.opts, question.ans])].slice(0, 4)
     const fields = ['word', 'read', 'meaning']
     const matchingField = fields.find((field) =>
@@ -404,7 +413,15 @@ function App() {
       if (options.length === 4) break
     }
 
-    return options.slice(0, 4)
+    let shuffledOptions = shuffleItems(options.slice(0, 4))
+    if (targetSlot !== null && shuffledOptions.length === 4) {
+      const correctOptions = shuffledOptions.filter((option) => option === question.ans)
+      const distractors = shuffleItems(shuffledOptions.filter((option) => option !== question.ans))
+      shuffledOptions = [...distractors]
+      shuffledOptions.splice(targetSlot, 0, correctOptions[0])
+    }
+    quizOptionsCache.set(cacheKey, shuffledOptions)
+    return shuffledOptions
   }
   const [questionLead, ...questionRest] = activeQuestion.q.split(' ')
   const wordCategories = [
@@ -488,6 +505,7 @@ function App() {
 
   const handleLangChange = (id) => {
     setSelectedLang(id)
+    quizOptionsCache.clear()
     setDictionaryAudioNotice('')
     setQuizQuestions([])
     setQIndex(0)
@@ -501,6 +519,7 @@ function App() {
   }
 
   const startQuiz = () => {
+    quizOptionsCache.clear()
     const historyKey = `osontil_seen_quiz_words_${selectedLang}`
     let usedIndices = []
     try {
@@ -517,7 +536,7 @@ function App() {
     const { selectedWords, nextUsedIndices } = selectQuizWords(
       current.words,
       usedIndices,
-      current.quizzes.length,
+      QUIZ_QUESTION_COUNT,
     )
     localStorage.setItem(historyKey, JSON.stringify(nextUsedIndices))
     const questions = selectedWords.map(({ word }, index) =>
@@ -635,6 +654,7 @@ function App() {
   const markLessonVisit = () => setLastLessonDate(getLocalDateKey(new Date()))
   const startLesson = (index) => {
     markLessonVisit()
+    quizOptionsCache.clear()
     if (hearts === 0) setHearts(5)
     setLessonIndex(index)
     setLessonQuestionIndex(0)
@@ -1173,11 +1193,11 @@ function App() {
           <div className="mobile-profile-actions">
             <button
               type="button"
-              className="mobile-profile-puzzle"
+              className={`mobile-profile-game ${activeTab === 'puzzle' ? 'active' : ''}`}
               onClick={() => setActiveTab('puzzle')}
-              aria-label="Puzzle o‘yinini ochish"
+              aria-label="O‘yin bo‘limini ochish"
             >
-              <FlatIcon name="puzzle" />
+              <FlatIcon name="game" />
             </button>
             <button
               type="button"
@@ -1811,7 +1831,7 @@ function App() {
                   {questionRest.length > 0 && ` ${questionRest.join(' ')}`}
                 </h2>
                 <div className="quiz-options">
-                  {getFourQuizOptions(activeQuestion).map((opt, i) => {
+                  {getFourQuizOptions(activeQuestion, qIndex).map((opt, i) => {
                     const isCorrectOption = opt === activeQuestion.ans
                     const isSelectedOption = opt === selectedAnswer
                     const optionState = feedback
