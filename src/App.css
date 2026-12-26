@@ -255,6 +255,10 @@ body {
   box-shadow: 4px 0 0 #10b981 inset;
 }
 
+.mobile-leaderboard-nav {
+  display: none;
+}
+
 .score-badge {
   display: flex;
   align-items: center;
@@ -507,6 +511,90 @@ body {
   margin-top: 4px;
   color: #64748b;
   font-size: 13px;
+}
+
+.settings-sms {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.settings-sms-heading h3 {
+  font-size: 17px;
+}
+
+.settings-sms-heading p,
+.settings-sms-note {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.settings-sms-phone {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.settings-sms-phone input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e293b;
+  font: inherit;
+}
+
+.settings-sms-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.settings-sms-consent input {
+  margin-top: 2px;
+  accent-color: #059669;
+}
+
+.settings-sms .settings-row {
+  margin-top: 0;
+}
+
+.settings-sms-error,
+.settings-sms-success {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-sms-error {
+  color: #b91c1c;
+}
+
+.settings-sms-success {
+  color: #047857;
+}
+
+.settings-sms-save {
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.settings-sms-save:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .settings-credit {
@@ -876,6 +964,7 @@ body {
   color: #065f46;
   font-size: 14px;
   font-weight: 700;
+  position: relative;
 }
 
 .install-app-content button {
@@ -892,6 +981,24 @@ body {
 
 .install-app-content button:hover {
   background: #047857;
+}
+
+.install-app-content .install-app-close {
+  position: absolute;
+  right: 0;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #065f46;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.install-app-content .install-app-close:hover {
+  background: rgba(6, 95, 70, 0.1);
+  color: #064e3b;
 }
 
 .install-app-help {
@@ -2541,8 +2648,38 @@ body {
     justify-content: space-around;
   }
 
+  .mobile-leaderboard-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 50px;
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid #a7f3d0;
+    border-radius: 14px;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .mobile-leaderboard-nav .flat-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .mobile-leaderboard-nav.active {
+    border-color: #10b981;
+    background: #10b981;
+    color: #ffffff;
+  }
+
   .nav-item {
     flex-direction: column;
+    align-items: center;
     gap: 4px;
     padding: 6px 8px;
     font-size: 11px;
@@ -2694,6 +2831,7 @@ body {
 }
 
 :root[data-theme="gray"] .nav-item,
+:root[data-theme="gray"] .mobile-leaderboard-nav,
 :root[data-theme="gray"] .word-read,
 :root[data-theme="gray"] .notes-header p {
   color: #526168;
@@ -2800,6 +2938,7 @@ body {
 
 :root[data-theme="gray"] .theme-btn.active,
 :root[data-theme="gray"] .tab-pill.active,
+:root[data-theme="gray"] .mobile-leaderboard-nav.active,
 :root[data-theme="gray"] .settings-theme.active {
   background: #10b981;
   border-color: #10b981;
@@ -2858,6 +2997,7 @@ body {
 }
 
 :root[data-theme="dark"] .nav-item,
+:root[data-theme="dark"] .mobile-leaderboard-nav,
 :root[data-theme="dark"] .tab-pill,
 :root[data-theme="dark"] .theme-btn,
 :root[data-theme="dark"] .word-read,
@@ -2875,10 +3015,16 @@ body {
 }
 
 :root[data-theme="dark"] .nav-item.active,
-:root[data-theme="dark"] .tab-pill.active {
+:root[data-theme="dark"] .tab-pill.active,
+:root[data-theme="dark"] .mobile-leaderboard-nav.active {
   background: #065f46;
   color: #d1fae5;
   border-color: #065f46;
+}
+
+:root[data-theme="dark"] .mobile-leaderboard-nav:not(.active) {
+  background: #111827;
+  border-color: #374151;
 }
 
 :root[data-theme="dark"] .notes-input {
@@ -3057,6 +3203,25 @@ body {
 :root[data-theme="dark"] .settings-modal,
 :root[data-theme="dark"] .settings-row {
   background: #1f2937;
+}
+
+:root[data-theme="dark"] .settings-sms {
+  border-top-color: #374151;
+}
+
+:root[data-theme="dark"] .settings-sms-phone input {
+  border-color: #374151;
+  background: #111827;
+  color: #e5e7eb;
+}
+
+:root[data-theme="dark"] .settings-sms-consent {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .settings-sms-heading p,
+:root[data-theme="dark"] .settings-sms-note {
+  color: #94a3b8;
 }
 
 :root[data-theme="dark"] .settings-row p {
@@ -3495,9 +3660,10 @@ body {
   }
 
   .sidebar .nav-item > span:last-child {
-    max-width: 76px;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .learning-stats {

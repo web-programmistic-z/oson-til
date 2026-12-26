@@ -2,10 +2,14 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import './App.css'
 import lingvoAiImage from './assets/lingvo-ai.png'
 import PuzzleGame from './PuzzleGame'
+import { SnowfallEffect, SnowPlayground } from './SnowEffects'
 import {
   fetchLeaderboard,
+  fetchSmsPreferences,
   leaderboardConfigured,
+  recordSmsVisit,
   saveLeaderboardEntry,
+  saveSmsPreferences as persistSmsPreferences,
 } from './leaderboardClient'
 
 import { courseData, sections, unitLessonNames } from './courseData'
@@ -254,6 +258,9 @@ function App() {
   const [showScrollTop, setShowScrollTop] = useState(false)
   const [installPrompt, setInstallPrompt] = useState(null)
   const [installHelpVisible, setInstallHelpVisible] = useState(false)
+  const [installBannerDismissedDate, setInstallBannerDismissedDate] = useState(() =>
+    localStorage.getItem('osontil_install_banner_dismissed_date') || ''
+  )
   const [isAppInstalled, setIsAppInstalled] = useState(() =>
     window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
   )
@@ -266,6 +273,18 @@ function App() {
   const [quizSoundEnabled, setQuizSoundEnabled] = useState(() =>
     localStorage.getItem('osontil_quiz_sound') !== 'false'
   )
+  const [snowEnabled, setSnowEnabled] = useState(() =>
+    localStorage.getItem('osontil_snow_enabled') !== 'false'
+  )
+  const [snowFast, setSnowFast] = useState(false)
+  const [snowDepth, setSnowDepth] = useState(0)
+  const [snowballCount, setSnowballCount] = useState(0)
+  const [snowMotionEnabled, setSnowMotionEnabled] = useState(false)
+  const [snowMotionMessage, setSnowMotionMessage] = useState('')
+  const snowMotionRequestedRef = useRef(false)
+  const lastSnowShakeAtRef = useRef(0)
+  const snowBoostTimerRef = useRef(null)
+  const phoneTiltedRef = useRef(false)
   const [lessonLockEnabled, setLessonLockEnabled] = useState(() =>
     localStorage.getItem('osontil_lesson_lock') !== 'false'
   )
@@ -302,6 +321,15 @@ function App() {
   const [leaderboardReady, setLeaderboardReady] = useState(false)
   const [leaderboardLoading, setLeaderboardLoading] = useState(false)
   const [leaderboardError, setLeaderboardError] = useState('')
+  const [smsPhoneNumber, setSmsPhoneNumber] = useState('')
+  const [smsEnabled, setSmsEnabled] = useState(false)
+  const [smsConsent, setSmsConsent] = useState(false)
+  const [morningSmsEnabled, setMorningSmsEnabled] = useState(false)
+  const [testSmsEnabled, setTestSmsEnabled] = useState(false)
+  const [rankDropSmsEnabled, setRankDropSmsEnabled] = useState(false)
+  const [smsSettingsLoading, setSmsSettingsLoading] = useState(false)
+  const [smsSettingsMessage, setSmsSettingsMessage] = useState('')
+  const [smsSettingsError, setSmsSettingsError] = useState('')
 
   useEffect(() => {
     localStorage.setItem('osontil_score', score)
@@ -359,6 +387,36 @@ function App() {
       const result = await refreshLeaderboard()
       if (!isActive || !result) return
 
+      try {
+        const preferences = await fetchSmsPreferences(result.userId)
+        if (isActive && preferences) {
+          setSmsPhoneNumber(preferences.phone_number || '')
+          setSmsEnabled(preferences.sms_enabled)
+          setSmsConsent(preferences.sms_consent)
+          setMorningSmsEnabled(preferences.morning_enabled)
+          setTestSmsEnabled(preferences.test_enabled)
+          setRankDropSmsEnabled(preferences.rank_drop_enabled)
+        }
+      } catch (error) {
+        console.error('SMS sozlamalarini yuklab bo‘lmadi.', error)
+        if (isActive) {
+          setSmsSettingsError('SMS sozlamalarini yuklab bo‘lmadi. Supabase migratsiyasini tekshiring.')
+        }
+      }
+
+      if (!isActive) return
+
+      try {
+        await recordSmsVisit()
+      } catch (error) {
+        console.error('Saytga kirish vaqtini saqlab bo‘lmadi.', error)
+        if (isActive) {
+          setSmsSettingsError('SMS eslatmalari uchun saytga kirish vaqtini saqlab bo‘lmadi.')
+        }
+      }
+
+      if (!isActive) return
+
       const currentPlayer = result.rows.find((row) => row.player_id === result.userId)
       if (currentPlayer) {
         setScore((value) => Math.max(value, currentPlayer.score))
@@ -369,6 +427,9 @@ function App() {
         if (currentPlayer.name) {
           setProfileName((value) => value === 'Oson_Til' ? currentPlayer.name : value)
         }
+        if (currentPlayer.avatar) {
+          setProfileImage((value) => value || currentPlayer.avatar)
+        }
       }
       setLeaderboardReady(true)
     }
@@ -378,6 +439,27 @@ function App() {
       isActive = false
     }
   }, [refreshLeaderboard])
+
+  useEffect(() => {
+    if (!leaderboardUserId) return undefined
+
+    let lastRecordedAt = Date.now()
+    const recordVisibleVisit = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastRecordedAt < 10 * 60_000) return
+      lastRecordedAt = Date.now()
+      recordSmsVisit().catch((error) => {
+        console.error('Saytga qayta kirish vaqtini saqlab bo‘lmadi.', error)
+        setSmsSettingsError('SMS eslatmalari uchun saytga kirish vaqtini saqlab bo‘lmadi.')
+      })
+    }
+
+    window.addEventListener('focus', recordVisibleVisit)
+    document.addEventListener('visibilitychange', recordVisibleVisit)
+    return () => {
+      window.removeEventListener('focus', recordVisibleVisit)
+      document.removeEventListener('visibilitychange', recordVisibleVisit)
+    }
+  }, [leaderboardUserId])
 
   useEffect(() => {
     if (activeTab !== 'leaderboard') return undefined
@@ -397,7 +479,13 @@ function App() {
     ) return undefined
 
     let isActive = true
-    saveLeaderboardEntry({ name: profileName || 'Oson_Til', score, streak, activeLanguages })
+    saveLeaderboardEntry({
+      name: profileName || 'Oson_Til',
+      score,
+      streak,
+      activeLanguages,
+      avatar: profileImage,
+    })
       .then(() => refreshLeaderboard())
       .catch((error) => {
         console.error('Leaderboard natijasini saqlab bo‘lmadi.', error)
@@ -416,6 +504,7 @@ function App() {
     leaderboardReady,
     leaderboardUserId,
     profileName,
+    profileImage,
     refreshLeaderboard,
     score,
     streak,
@@ -454,6 +543,62 @@ function App() {
   useEffect(() => {
     localStorage.setItem('osontil_quiz_sound', quizSoundEnabled ? 'true' : 'false')
   }, [quizSoundEnabled])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_snow_enabled', snowEnabled ? 'true' : 'false')
+  }, [snowEnabled])
+
+  useEffect(() => {
+    if (!snowEnabled || !snowMotionEnabled) return undefined
+
+    const handleDeviceMotion = (event) => {
+      const linearAcceleration = event.acceleration
+      const hasLinearAcceleration = linearAcceleration
+        && [linearAcceleration.x, linearAcceleration.y, linearAcceleration.z]
+          .some((value) => Number.isFinite(value))
+      const acceleration = hasLinearAcceleration ? linearAcceleration : event.accelerationIncludingGravity
+      if (!acceleration) return
+
+      const magnitude = Math.hypot(acceleration.x || 0, acceleration.y || 0, acceleration.z || 0)
+      const shakeThreshold = hasLinearAcceleration ? 10 : 19
+      const now = Date.now()
+      if (magnitude < shakeThreshold || now - lastSnowShakeAtRef.current < 850) return
+
+      lastSnowShakeAtRef.current = now
+      setSnowFast(true)
+      setSnowDepth((depth) => Math.min(depth + 24, 88))
+      setSnowMotionMessage('Telefon silkindi — qor tez yog‘yapti!')
+      window.clearTimeout(snowBoostTimerRef.current)
+      snowBoostTimerRef.current = window.setTimeout(() => {
+        setSnowFast(false)
+        setSnowMotionMessage('')
+      }, 1800)
+    }
+
+    const handleDeviceOrientation = (event) => {
+      const isPhoneTilted = (
+        Number.isFinite(event.beta) && Math.abs(event.beta) > 65
+      ) || (
+          Number.isFinite(event.gamma) && Math.abs(event.gamma) > 65
+        )
+      if (isPhoneTilted && !phoneTiltedRef.current) {
+        setSnowDepth(0)
+        setSnowballCount(0)
+        setSnowFast(false)
+        setSnowMotionMessage('Telefon yotqizildi — qorbola tugmadan tushib ketdi.')
+        window.clearTimeout(snowBoostTimerRef.current)
+      }
+      phoneTiltedRef.current = isPhoneTilted
+    }
+
+    window.addEventListener('devicemotion', handleDeviceMotion)
+    window.addEventListener('deviceorientation', handleDeviceOrientation)
+    return () => {
+      window.removeEventListener('devicemotion', handleDeviceMotion)
+      window.removeEventListener('deviceorientation', handleDeviceOrientation)
+      window.clearTimeout(snowBoostTimerRef.current)
+    }
+  }, [snowEnabled, snowMotionEnabled])
 
   useEffect(() => {
     localStorage.setItem('osontil_profile_name', profileName)
@@ -527,6 +672,91 @@ function App() {
     await installPrompt.prompt()
     await installPrompt.userChoice
     setInstallPrompt(null)
+  }
+  const saveSmsNotificationSettings = async (event) => {
+    event.preventDefault()
+    setSmsSettingsMessage('')
+    setSmsSettingsError('')
+
+    if (!leaderboardUserId) {
+      setSmsSettingsError('SMS sozlamalarini saqlash uchun ulanishni kuting.')
+      return
+    }
+
+    const phoneNumber = smsPhoneNumber.trim()
+    if ((smsEnabled || smsConsent) && !/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
+      setSmsSettingsError('Telefon raqamini xalqaro formatda kiriting, masalan +998901234567.')
+      return
+    }
+    if (smsEnabled && !smsConsent) {
+      setSmsSettingsError('SMS yoqish uchun telefon raqamiga xabar olishga rozilik bering.')
+      return
+    }
+
+    setSmsSettingsLoading(true)
+    try {
+      await persistSmsPreferences(leaderboardUserId, {
+        phoneNumber,
+        smsEnabled,
+        smsConsent,
+        morningEnabled: morningSmsEnabled,
+        testEnabled: testSmsEnabled,
+        rankDropEnabled: rankDropSmsEnabled,
+      })
+      setSmsSettingsMessage('SMS sozlamalari saqlandi.')
+    } catch (error) {
+      console.error('SMS sozlamalarini saqlab bo‘lmadi.', error)
+      setSmsSettingsError(error.message || 'SMS sozlamalarini saqlab bo‘lmadi.')
+    } finally {
+      setSmsSettingsLoading(false)
+    }
+  }
+  const dismissInstallBanner = () => {
+    const dismissedDate = getLocalDateKey(new Date())
+    localStorage.setItem('osontil_install_banner_dismissed_date', dismissedDate)
+    setInstallBannerDismissedDate(dismissedDate)
+  }
+  const requestSnowMotion = async () => {
+    if (snowMotionRequestedRef.current) return
+    snowMotionRequestedRef.current = true
+
+    const motionApi = window.DeviceMotionEvent
+    const orientationApi = window.DeviceOrientationEvent
+    if (!motionApi && !orientationApi) {
+      setSnowMotionMessage('Telefon sensori topilmadi. Qorni qo‘l bilan suring.')
+      return
+    }
+
+    try {
+      const motionPermission = typeof motionApi?.requestPermission === 'function'
+        ? motionApi.requestPermission()
+        : Promise.resolve('granted')
+      const orientationPermission = typeof orientationApi?.requestPermission === 'function'
+        ? orientationApi.requestPermission()
+        : Promise.resolve('granted')
+      const [motionResult, orientationResult] = await Promise.all([
+        motionPermission,
+        orientationPermission,
+      ])
+
+      if (motionResult !== 'granted' || orientationResult !== 'granted') {
+        setSnowMotionMessage('Telefon harakati uchun ruxsat berilmadi. Qorni qo‘l bilan suring.')
+        snowMotionRequestedRef.current = false
+        return
+      }
+
+      setSnowMotionEnabled(true)
+      setSnowMotionMessage('Telefonni silkiting — qor tez yog‘adi.')
+    } catch (error) {
+      console.error('Telefon harakati ruxsatini olib bo‘lmadi.', error)
+      setSnowMotionMessage('Telefon sensori yoqilmadi. Qorni qo‘l bilan suring.')
+      snowMotionRequestedRef.current = false
+    }
+  }
+  const rollSnowball = () => {
+    setSnowballCount((count) => Math.min(count + 1, 3))
+    setSnowDepth((depth) => Math.min(depth + 16, 88))
+    setSnowMotionMessage('')
   }
   const getFourQuizOptions = (question, quizIndex = null) => {
     const targetSlots = [0, 1, 3, 2]
@@ -1158,12 +1388,21 @@ function App() {
 
   return (
     <>
-      {!isAppInstalled && (
+      {snowEnabled && <SnowfallEffect fast={snowFast} />}
+      {!isAppInstalled && installBannerDismissedDate !== today && (
         <aside className="install-app-banner" aria-label="Oson Til ilovasini o‘rnatish">
           <div className="install-app-content">
             <span>Oson Til’ni telefonga ilova qilib o‘rnating</span>
             <button type="button" onClick={installApp}>
               Ilovani yuklab olish
+            </button>
+            <button
+              type="button"
+              className="install-app-close"
+              onClick={dismissInstallBanner}
+              aria-label="Ilovani o‘rnatish bannerini yopish"
+            >
+              ×
             </button>
           </div>
           {installHelpVisible && (
@@ -1340,7 +1579,7 @@ function App() {
 
           {/* Mobil ekranda bo'lim tanlash tugmalari */}
           <div className="mobile-tabs">
-            {sections.map((sec) => (
+            {sections.filter((sec) => sec.id !== 'leaderboard').map((sec) => (
               <button
                 key={sec.id}
                 onClick={() => {
@@ -1357,6 +1596,30 @@ function App() {
               </button>
             ))}
           </div>
+          {snowEnabled && (
+            <SnowPlayground
+              snowballCount={snowballCount}
+              onRollSnow={rollSnowball}
+              onEnableMotion={requestSnowMotion}
+              message={snowMotionMessage}
+            />
+          )}
+          <button
+            type="button"
+            className={`mobile-leaderboard-nav ${activeTab === 'leaderboard' ? 'active' : ''}`}
+            onClick={() => setActiveTab((tab) => tab === 'leaderboard' ? 'lessons' : 'leaderboard')}
+            aria-current={activeTab === 'leaderboard' ? 'page' : undefined}
+          >
+            {snowEnabled && snowDepth > 0 && (
+              <span
+                className="leaderboard-snow-cap"
+                style={{ height: `${snowDepth}%` }}
+                aria-hidden="true"
+              />
+            )}
+            <span className="mobile-leaderboard-icon"><FlatIcon name="trophy" /></span>
+            <span>Leaderboard</span>
+          </button>
 
           <div className="mobile-profile-actions">
             <button
@@ -1698,10 +1961,10 @@ function App() {
                         <span className={`leaderboard-rank ${index < 3 ? `top-${index + 1}` : ''}`}>
                           {index + 1}
                         </span>
-                        {isCurrentPlayer && profileImage ? (
+                        {(isCurrentPlayer ? profileImage : player.avatar) ? (
                           <img
                             className="leaderboard-avatar"
-                            src={profileImage}
+                            src={isCurrentPlayer ? profileImage : player.avatar}
                             alt={`${playerName} rasmi`}
                           />
                         ) : (
@@ -2051,6 +2314,133 @@ function App() {
                     {quizSoundEnabled ? 'Yoniq' : 'O‘chiq'}
                   </button>
                 </div>
+                <div className="settings-row">
+                  <div>
+                    <strong>Qor yog‘ishi</strong>
+                    <p>Qor yog‘ishi va qorbola yasashni yoqing yoki o‘chiring.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className={`settings-lock-toggle ${snowEnabled ? 'active' : ''}`}
+                    onClick={() => setSnowEnabled((value) => !value)}
+                    role="switch"
+                    aria-checked={snowEnabled}
+                  >
+                    <span />
+                    {snowEnabled ? 'Yoniq' : 'O‘chiq'}
+                  </button>
+                </div>
+                <form className="settings-sms" onSubmit={saveSmsNotificationSettings}>
+                  <div className="settings-sms-heading">
+                    <h3>SMS eslatmalari</h3>
+                    <p>SMS yuborish uchun Twilio xizmati va server sozlamalari kerak.</p>
+                  </div>
+                  <label className="settings-sms-phone">
+                    <span>Telefon raqami</span>
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="+998901234567"
+                      value={smsPhoneNumber}
+                      onChange={(event) => {
+                        const nextPhoneNumber = event.target.value
+                        setSmsPhoneNumber(nextPhoneNumber)
+                        if (nextPhoneNumber.trim() !== smsPhoneNumber.trim()) {
+                          setSmsConsent(false)
+                          setSmsEnabled(false)
+                        }
+                      }}
+                    />
+                  </label>
+                  <label className="settings-sms-consent">
+                    <input
+                      type="checkbox"
+                      checked={smsConsent}
+                      onChange={(event) => {
+                        const consentGiven = event.target.checked
+                        setSmsConsent(consentGiven)
+                        if (!consentGiven) setSmsEnabled(false)
+                      }}
+                    />
+                    <span>Shu raqamga Oson Til’dan SMS olishga roziman.</span>
+                  </label>
+                  <p className="settings-sms-note">
+                    Telefon raqami tasdiqlash kodi bilan tekshirilmaydi. SMS vaqti: Toshkent vaqti (UTC+5).
+                  </p>
+                  <div className="settings-row">
+                    <div>
+                      <strong>SMS xabarlari</strong>
+                      <p>Barcha SMS eslatmalarini yoqing yoki o‘chiring.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className={`settings-lock-toggle ${smsEnabled ? 'active' : ''}`}
+                      onClick={() => setSmsEnabled((value) => !value)}
+                      role="switch"
+                      aria-checked={smsEnabled}
+                    >
+                      <span />
+                      {smsEnabled ? 'Yoniq' : 'O‘chiq'}
+                    </button>
+                  </div>
+                  <div className="settings-row">
+                    <div>
+                      <strong>Ertalabki xabar</strong>
+                      <p>Har kuni soat 07:00 da: “Xayrli tong!”</p>
+                    </div>
+                    <button
+                      type="button"
+                      className={`settings-lock-toggle ${morningSmsEnabled ? 'active' : ''}`}
+                      onClick={() => setMorningSmsEnabled((value) => !value)}
+                      role="switch"
+                      aria-checked={morningSmsEnabled}
+                    >
+                      <span />
+                      {morningSmsEnabled ? 'Yoniq' : 'O‘chiq'}
+                    </button>
+                  </div>
+                  <div className="settings-row">
+                    <div>
+                      <strong>Kunlik test eslatmalari</strong>
+                      <p>Saytga kirmasangiz, 1, 2, 3, 7 va 10 kundan keyin yuboriladi.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className={`settings-lock-toggle ${testSmsEnabled ? 'active' : ''}`}
+                      onClick={() => setTestSmsEnabled((value) => !value)}
+                      role="switch"
+                      aria-checked={testSmsEnabled}
+                    >
+                      <span />
+                      {testSmsEnabled ? 'Yoniq' : 'O‘chiq'}
+                    </button>
+                  </div>
+                  <div className="settings-row">
+                    <div>
+                      <strong>Reyting pasayishi</strong>
+                      <p>Leaderboardda o‘rningiz pasayganda xabar yuboriladi.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className={`settings-lock-toggle ${rankDropSmsEnabled ? 'active' : ''}`}
+                      onClick={() => setRankDropSmsEnabled((value) => !value)}
+                      role="switch"
+                      aria-checked={rankDropSmsEnabled}
+                    >
+                      <span />
+                      {rankDropSmsEnabled ? 'Yoniq' : 'O‘chiq'}
+                    </button>
+                  </div>
+                  {smsSettingsError && (
+                    <p className="settings-sms-error" role="alert">{smsSettingsError}</p>
+                  )}
+                  {smsSettingsMessage && (
+                    <p className="settings-sms-success" role="status">{smsSettingsMessage}</p>
+                  )}
+                  <button className="settings-sms-save" type="submit" disabled={smsSettingsLoading}>
+                    {smsSettingsLoading ? 'Saqlanmoqda…' : 'SMS sozlamalarini saqlash'}
+                  </button>
+                </form>
                 <div className="settings-credit">
                   by Zizu · <a href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">Pen-swirl icon by Flaticon</a>
                 </div>
