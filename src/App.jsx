@@ -252,6 +252,11 @@ function App() {
   const [assistantHelp, setAssistantHelp] = useState(null)
   const [assistantLoading, setAssistantLoading] = useState(false)
   const [showScrollTop, setShowScrollTop] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState(null)
+  const [installHelpVisible, setInstallHelpVisible] = useState(false)
+  const [isAppInstalled, setIsAppInstalled] = useState(() =>
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
+  )
   const [assistantMessages, setAssistantMessages] = useState([
     {
       role: 'assistant',
@@ -486,6 +491,25 @@ function App() {
   }, [])
 
   useEffect(() => {
+    const handleInstallPrompt = (event) => {
+      event.preventDefault()
+      setInstallPrompt(event)
+    }
+    const handleAppInstalled = () => {
+      setIsAppInstalled(true)
+      setInstallPrompt(null)
+      setInstallHelpVisible(false)
+    }
+
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt)
+    window.addEventListener('appinstalled', handleAppInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleInstallPrompt)
+      window.removeEventListener('appinstalled', handleAppInstalled)
+    }
+  }, [])
+
+  useEffect(() => {
     const timer = window.setTimeout(() => setIntroVisible(false), 3000)
     return () => window.clearTimeout(timer)
   }, [])
@@ -494,6 +518,16 @@ function App() {
   const selectedProfileFrame = profileFrames.find((frame) => frame.id === profileFrameId)
   const quizQuestionCount = quizQuestions.length || QUIZ_QUESTION_COUNT
   const activeQuestion = quizQuestions[qIndex] || current.quizzes[qIndex]
+  const installApp = async () => {
+    if (!installPrompt) {
+      setInstallHelpVisible((visible) => !visible)
+      return
+    }
+
+    await installPrompt.prompt()
+    await installPrompt.userChoice
+    setInstallPrompt(null)
+  }
   const getFourQuizOptions = (question, quizIndex = null) => {
     const targetSlots = [0, 1, 3, 2]
     const targetSlot = quizIndex === null ? null : targetSlots[quizIndex % targetSlots.length]
@@ -1124,6 +1158,21 @@ function App() {
 
   return (
     <>
+      {!isAppInstalled && (
+        <aside className="install-app-banner" aria-label="Oson Til ilovasini o‘rnatish">
+          <div className="install-app-content">
+            <span>Oson Til’ni telefonga ilova qilib o‘rnating</span>
+            <button type="button" onClick={installApp}>
+              Ilovani yuklab olish
+            </button>
+          </div>
+          {installHelpVisible && (
+            <p className="install-app-help" role="status">
+              Brauzer menyusidan “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”ni tanlang.
+            </p>
+          )}
+        </aside>
+      )}
       {namePromptOpen && !introVisible && (
         <div className="name-prompt-overlay">
           <section className="name-prompt" role="dialog" aria-modal="true" aria-labelledby="name-prompt-title">

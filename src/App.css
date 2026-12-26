@@ -858,6 +858,49 @@ body {
   font-weight: 800;
 }
 
+.install-app-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  padding: 8px 16px;
+  border-bottom: 1px solid #d1fae5;
+  background: rgba(236, 253, 245, 0.96);
+  backdrop-filter: blur(10px);
+}
+
+.install-app-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #065f46;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.install-app-content button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.install-app-content button:hover {
+  background: #047857;
+}
+
+.install-app-help {
+  margin: 8px 0 2px;
+  color: #475569;
+  font-size: 13px;
+  text-align: center;
+}
+
 .header-score {
   display: flex;
   align-items: center;
