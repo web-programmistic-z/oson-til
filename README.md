@@ -1,16 +1,22 @@
-# React + Vite
+# Oson Til
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Oson Til is a React and Vite language-learning app with a shared Supabase leaderboard.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Copy `.env.example` to `.env.local`.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the Supabase project URL and publishable key.
+3. Apply `supabase/migrations/20261226054707_create_global_leaderboard.sql` to the project.
+4. In Supabase, enable anonymous sign-ins under **Authentication → Sign In / Providers**.
+5. Run `npm install` and `npm run dev`.
 
-## React Compiler
+The publishable key is intended for browser use. Never use a Supabase secret or service-role key in the frontend.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Deploy to Vercel
 
-## Expanding the ESLint configuration
+Add these project environment variables in **Vercel → Settings → Environment Variables**:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Apply the SQL migration and enable anonymous sign-ins in Supabase before deploying. Redeploy after changing Vercel environment variables.

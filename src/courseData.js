@@ -329,6 +329,7 @@ export const sections = [
   { id: 'lessons', icon: 'lessons', title: 'Darslar' },
   { id: 'dictionary', icon: 'dictionary', title: "Lug'at" },
   { id: 'quiz', icon: 'quiz', title: 'Testlar' },
+  { id: 'leaderboard', icon: 'trophy', title: 'Leaderboard' },
   { id: 'notes', icon: 'notes', title: 'Yondaftarcha' },
 ]
 

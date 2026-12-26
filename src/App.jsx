@@ -1,7 +1,12 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import './App.css'
 import lingvoAiImage from './assets/lingvo-ai.png'
 import PuzzleGame from './PuzzleGame'
+import {
+  fetchLeaderboard,
+  leaderboardConfigured,
+  saveLeaderboardEntry,
+} from './leaderboardClient'
 
 import { courseData, sections, unitLessonNames } from './courseData'
 
@@ -279,6 +284,19 @@ function App() {
       return {}
     }
   })
+  const [activeLanguages, setActiveLanguages] = useState(() => {
+    try {
+      const savedLanguages = JSON.parse(localStorage.getItem('osontil_active_languages')) || []
+      return Array.isArray(savedLanguages) ? savedLanguages : []
+    } catch {
+      return []
+    }
+  })
+  const [leaderboardRows, setLeaderboardRows] = useState([])
+  const [leaderboardUserId, setLeaderboardUserId] = useState('')
+  const [leaderboardReady, setLeaderboardReady] = useState(false)
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false)
+  const [leaderboardError, setLeaderboardError] = useState('')
 
   useEffect(() => {
     localStorage.setItem('osontil_score', score)
@@ -299,6 +317,104 @@ function App() {
   useEffect(() => {
     localStorage.setItem('osontil_completed_lessons', JSON.stringify(completedLessons))
   }, [completedLessons])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_active_languages', JSON.stringify(activeLanguages))
+  }, [activeLanguages])
+
+  const refreshLeaderboard = useCallback(async () => {
+    if (!leaderboardConfigured) {
+      setLeaderboardError('Supabase sozlamalari topilmadi.')
+      return null
+    }
+
+    setLeaderboardLoading(true)
+    try {
+      const result = await fetchLeaderboard()
+      setLeaderboardRows(result.rows)
+      setLeaderboardUserId(result.userId)
+      setLeaderboardError('')
+      return result
+    } catch (error) {
+      console.error('Leaderboard ma’lumotlarini yuklab bo‘lmadi.', error)
+      const errorMessage = error.message || ''
+      setLeaderboardError(/anonymous sign-ins are disabled/i.test(errorMessage)
+        ? 'Leaderboard uchun Supabase’da Authentication → Sign In / Providers → Anonymous Sign-Ins ni yoqing.'
+        : errorMessage || 'Leaderboardni yuklab bo‘lmadi. Supabase sozlamalarini tekshiring.')
+      return null
+    } finally {
+      setLeaderboardLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    let isActive = true
+
+    const initializeLeaderboard = async () => {
+      const result = await refreshLeaderboard()
+      if (!isActive || !result) return
+
+      const currentPlayer = result.rows.find((row) => row.player_id === result.userId)
+      if (currentPlayer) {
+        setScore((value) => Math.max(value, currentPlayer.score))
+        setStreak((value) => Math.max(value, currentPlayer.streak))
+        setActiveLanguages((value) => [
+          ...new Set([...value, ...currentPlayer.active_languages]),
+        ])
+        if (currentPlayer.name) {
+          setProfileName((value) => value === 'Oson_Til' ? currentPlayer.name : value)
+        }
+      }
+      setLeaderboardReady(true)
+    }
+
+    void initializeLeaderboard()
+    return () => {
+      isActive = false
+    }
+  }, [refreshLeaderboard])
+
+  useEffect(() => {
+    if (activeTab !== 'leaderboard') return undefined
+
+    const refreshInterval = window.setInterval(() => {
+      void refreshLeaderboard()
+    }, 30_000)
+
+    return () => window.clearInterval(refreshInterval)
+  }, [activeTab, refreshLeaderboard])
+
+  useEffect(() => {
+    if (
+      !leaderboardReady
+      || !leaderboardUserId
+      || (score === 0 && activeLanguages.length === 0)
+    ) return undefined
+
+    let isActive = true
+    saveLeaderboardEntry({ name: profileName || 'Oson_Til', score, streak, activeLanguages })
+      .then(() => refreshLeaderboard())
+      .catch((error) => {
+        console.error('Leaderboard natijasini saqlab bo‘lmadi.', error)
+        if (isActive) {
+          setLeaderboardError(
+            error.message || 'Natijani leaderboardga saqlab bo‘lmadi.'
+          )
+        }
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [
+    activeLanguages,
+    leaderboardReady,
+    leaderboardUserId,
+    profileName,
+    refreshLeaderboard,
+    score,
+    streak,
+  ])
 
   useEffect(() => {
     localStorage.setItem('osontil_daily_goal', JSON.stringify({ date: today, xp: dailyXp }))
@@ -555,6 +671,9 @@ function App() {
   const awardXp = (amount) => {
     setScore((value) => value + amount)
     setDailyXp((value) => value + amount)
+    setActiveLanguages((languages) =>
+      languages.includes(selectedLang) ? languages : [...languages, selectedLang]
+    )
     setActivityDays((days) => days.includes(today) ? days : [...days, today])
   }
 
@@ -1402,14 +1521,15 @@ function App() {
               </section>
               <section className="course-map" aria-label="Darslar xaritasi">
                 <div className="unit-banner">
-                  <button
-                    type="button"
-                    className="unit-back"
-                    aria-label="Orqaga"
-                    onClick={() => setActiveUnitIndex(null)}
-                  >
-                    ←
-                  </button>
+                  {activeUnitIndex !== null && (
+                    <button
+                      type="button"
+                      className="unit-back"
+                      onClick={() => setActiveUnitIndex(null)}
+                    >
+                      Bo‘limlarga qaytish
+                    </button>
+                  )}
                   <div>
                     <span>{activeUnitIndex === null ? 'DARS BO‘LIMLARI' : `${activeUnitIndex + 1}-BO‘LIM`}</span>
                     <h2>
@@ -1478,6 +1598,103 @@ function App() {
                 )}
               </section>
             </>
+          )}
+
+          {activeTab === 'leaderboard' && (
+            <section className="leaderboard-page" aria-labelledby="leaderboard-title">
+              <div className="leaderboard-header">
+                <div>
+                  <span className="leaderboard-kicker">UMUMIY REYTING</span>
+                  <h2 id="leaderboard-title">Hamma tillar bo‘yicha leaderboard</h2>
+                </div>
+                <div className="leaderboard-header-actions">
+                  <div className="leaderboard-total">
+                    <strong>{leaderboardRows.length}</strong>
+                    <span>ishtirokchi</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="leaderboard-refresh"
+                    onClick={refreshLeaderboard}
+                    disabled={leaderboardLoading}
+                  >
+                    {leaderboardLoading ? 'Yuklanmoqda…' : 'Yangilash'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="leaderboard-ranking">
+                {leaderboardError && (
+                  <p className="leaderboard-error" role="alert">{leaderboardError}</p>
+                )}
+                {leaderboardLoading && (
+                  <p className="leaderboard-message" role="status">Reyting yuklanmoqda…</p>
+                )}
+                {!leaderboardLoading && !leaderboardError && leaderboardRows.length === 0 && (
+                  <p className="leaderboard-message">Hozircha ishtirokchilar yo‘q. Birinchi bo‘lib darsni bajaring!</p>
+                )}
+                <ol className="leaderboard-list">
+                  {leaderboardRows.map((player, index) => {
+                    const isCurrentPlayer = player.player_id === leaderboardUserId
+                    const playerName = isCurrentPlayer ? profileName : player.name
+                    const playerLanguages = player.active_languages
+                      .map((languageId) => courseData[languageId]?.name)
+                      .filter(Boolean)
+
+                    return (
+                      <li
+                        key={player.player_id}
+                        className={`leaderboard-entry ${isCurrentPlayer ? 'current' : ''}`}
+                      >
+                        <span className={`leaderboard-rank ${index < 3 ? `top-${index + 1}` : ''}`}>
+                          {index + 1}
+                        </span>
+                        {isCurrentPlayer && profileImage ? (
+                          <img
+                            className="leaderboard-avatar"
+                            src={profileImage}
+                            alt={`${playerName} rasmi`}
+                          />
+                        ) : (
+                          <span className="leaderboard-avatar leaderboard-avatar-default">
+                            {playerName.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        <span className="leaderboard-user">
+                          <strong>{playerName}</strong>
+                          <span>{playerLanguages.length ? playerLanguages.join(' · ') : 'Hali til tanlanmagan'}</span>
+                        </span>
+                        <span className="leaderboard-score">
+                          <strong>{player.score}</strong>
+                          <span>XP</span>
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </div>
+
+              <div className="leaderboard-languages">
+                <h3>Siz ishlayotgan tillar</h3>
+                {activeLanguages.length > 0 ? (
+                  <div className="leaderboard-language-grid">
+                    {activeLanguages.map((languageId) => (
+                      <button
+                        type="button"
+                        key={languageId}
+                        className={`leaderboard-language ${selectedLang === languageId ? 'active' : ''}`}
+                        onClick={() => handleLangChange(languageId)}
+                      >
+                        <span>{courseData[languageId]?.flag}</span>
+                        <strong>{courseData[languageId]?.name}</strong>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p>Dars yoki testni boshlagach, til bu yerda ko‘rinadi.</p>
+                )}
+              </div>
+            </section>
           )}
 
           {activeTab === 'lesson-practice' && lessonIndex !== null && (
