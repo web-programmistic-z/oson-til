@@ -5,11 +5,8 @@ import PuzzleGame from './PuzzleGame'
 import { SnowfallEffect, SnowPlayground } from './SnowEffects'
 import {
   fetchLeaderboard,
-  fetchSmsPreferences,
   leaderboardConfigured,
-  recordSmsVisit,
   saveLeaderboardEntry,
-  saveSmsPreferences as persistSmsPreferences,
 } from './leaderboardClient'
 
 import { courseData, sections, unitLessonNames } from './courseData'
@@ -211,6 +208,8 @@ function App() {
   const [lessonQuestionIndex, setLessonQuestionIndex] = useState(0)
   const [lessonAnswer, setLessonAnswer] = useState('')
   const [lessonFeedback, setLessonFeedback] = useState('')
+  const [lessonExerciseQueue, setLessonExerciseQueue] = useState([])
+  const lessonRetryIndexesRef = useRef([])
   const [lessonFinished, setLessonFinished] = useState(false)
   const [activeUnitIndex, setActiveUnitIndex] = useState(null)
   const [quizFinished, setQuizFinished] = useState(false)
@@ -249,7 +248,7 @@ function App() {
   const [profileDraftName, setProfileDraftName] = useState(profileName)
   const [profileDraftTagline, setProfileDraftTagline] = useState(profileTagline)
   const [lastLessonDate, setLastLessonDate] = useState(() =>
-    localStorage.getItem('osontil_last_lesson_date') || getLocalDateKey(new Date())
+    localStorage.getItem('osontil_last_lesson_date') || ''
   )
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [assistantInput, setAssistantInput] = useState('')
@@ -321,15 +320,6 @@ function App() {
   const [leaderboardReady, setLeaderboardReady] = useState(false)
   const [leaderboardLoading, setLeaderboardLoading] = useState(false)
   const [leaderboardError, setLeaderboardError] = useState('')
-  const [smsPhoneNumber, setSmsPhoneNumber] = useState('')
-  const [smsEnabled, setSmsEnabled] = useState(false)
-  const [smsConsent, setSmsConsent] = useState(false)
-  const [morningSmsEnabled, setMorningSmsEnabled] = useState(false)
-  const [testSmsEnabled, setTestSmsEnabled] = useState(false)
-  const [rankDropSmsEnabled, setRankDropSmsEnabled] = useState(false)
-  const [smsSettingsLoading, setSmsSettingsLoading] = useState(false)
-  const [smsSettingsMessage, setSmsSettingsMessage] = useState('')
-  const [smsSettingsError, setSmsSettingsError] = useState('')
 
   useEffect(() => {
     localStorage.setItem('osontil_score', score)
@@ -387,34 +377,6 @@ function App() {
       const result = await refreshLeaderboard()
       if (!isActive || !result) return
 
-      try {
-        const preferences = await fetchSmsPreferences(result.userId)
-        if (isActive && preferences) {
-          setSmsPhoneNumber(preferences.phone_number || '')
-          setSmsEnabled(preferences.sms_enabled)
-          setSmsConsent(preferences.sms_consent)
-          setMorningSmsEnabled(preferences.morning_enabled)
-          setTestSmsEnabled(preferences.test_enabled)
-          setRankDropSmsEnabled(preferences.rank_drop_enabled)
-        }
-      } catch (error) {
-        console.error('SMS sozlamalarini yuklab bo‘lmadi.', error)
-        if (isActive) {
-          setSmsSettingsError('SMS sozlamalarini yuklab bo‘lmadi. Supabase migratsiyasini tekshiring.')
-        }
-      }
-
-      if (!isActive) return
-
-      try {
-        await recordSmsVisit()
-      } catch (error) {
-        console.error('Saytga kirish vaqtini saqlab bo‘lmadi.', error)
-        if (isActive) {
-          setSmsSettingsError('SMS eslatmalari uchun saytga kirish vaqtini saqlab bo‘lmadi.')
-        }
-      }
-
       if (!isActive) return
 
       const currentPlayer = result.rows.find((row) => row.player_id === result.userId)
@@ -439,27 +401,6 @@ function App() {
       isActive = false
     }
   }, [refreshLeaderboard])
-
-  useEffect(() => {
-    if (!leaderboardUserId) return undefined
-
-    let lastRecordedAt = Date.now()
-    const recordVisibleVisit = () => {
-      if (document.visibilityState !== 'visible' || Date.now() - lastRecordedAt < 10 * 60_000) return
-      lastRecordedAt = Date.now()
-      recordSmsVisit().catch((error) => {
-        console.error('Saytga qayta kirish vaqtini saqlab bo‘lmadi.', error)
-        setSmsSettingsError('SMS eslatmalari uchun saytga kirish vaqtini saqlab bo‘lmadi.')
-      })
-    }
-
-    window.addEventListener('focus', recordVisibleVisit)
-    document.addEventListener('visibilitychange', recordVisibleVisit)
-    return () => {
-      window.removeEventListener('focus', recordVisibleVisit)
-      document.removeEventListener('visibilitychange', recordVisibleVisit)
-    }
-  }, [leaderboardUserId])
 
   useEffect(() => {
     if (activeTab !== 'leaderboard') return undefined
@@ -672,44 +613,6 @@ function App() {
     await installPrompt.prompt()
     await installPrompt.userChoice
     setInstallPrompt(null)
-  }
-  const saveSmsNotificationSettings = async (event) => {
-    event.preventDefault()
-    setSmsSettingsMessage('')
-    setSmsSettingsError('')
-
-    if (!leaderboardUserId) {
-      setSmsSettingsError('SMS sozlamalarini saqlash uchun ulanishni kuting.')
-      return
-    }
-
-    const phoneNumber = smsPhoneNumber.trim()
-    if ((smsEnabled || smsConsent) && !/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
-      setSmsSettingsError('Telefon raqamini xalqaro formatda kiriting, masalan +998901234567.')
-      return
-    }
-    if (smsEnabled && !smsConsent) {
-      setSmsSettingsError('SMS yoqish uchun telefon raqamiga xabar olishga rozilik bering.')
-      return
-    }
-
-    setSmsSettingsLoading(true)
-    try {
-      await persistSmsPreferences(leaderboardUserId, {
-        phoneNumber,
-        smsEnabled,
-        smsConsent,
-        morningEnabled: morningSmsEnabled,
-        testEnabled: testSmsEnabled,
-        rankDropEnabled: rankDropSmsEnabled,
-      })
-      setSmsSettingsMessage('SMS sozlamalari saqlandi.')
-    } catch (error) {
-      console.error('SMS sozlamalarini saqlab bo‘lmadi.', error)
-      setSmsSettingsError(error.message || 'SMS sozlamalarini saqlab bo‘lmadi.')
-    } finally {
-      setSmsSettingsLoading(false)
-    }
   }
   const dismissInstallBanner = () => {
     const dismissedDate = getLocalDateKey(new Date())
@@ -984,13 +887,14 @@ function App() {
   const sectionIndex = Math.min(activeUnitIndex ?? 0, Object.keys(unitLessonNames).length - 1)
   const lessonStartIndex = sectionIndex * unitLessonNames[sectionIndex].length + (lessonIndex ?? 0)
   const lessonWords = lessonIndex !== null
-    ? Array.from({ length: 3 }, (_, offset) =>
-      current.words[(lessonStartIndex * 3 + offset) % current.words.length]
+    ? Array.from({ length: 6 }, (_, offset) =>
+      current.words[(lessonStartIndex * 6 + offset) % current.words.length]
     )
     : []
   const lessonExercises = lessonWords.map((word, index) =>
     makeWordQuizQuestion(word, index, selectedLang)
   )
+  const currentLessonExercise = lessonExercises[lessonExerciseQueue[lessonQuestionIndex]]
   const startProfileEditing = () => {
     setProfileDraftName(profileName)
     setProfileDraftTagline(profileTagline)
@@ -1041,6 +945,8 @@ function App() {
     if (hearts === 0) setHearts(5)
     setLessonIndex(index)
     setLessonQuestionIndex(0)
+    setLessonExerciseQueue(Array.from({ length: 6 }, (_, exerciseIndex) => exerciseIndex))
+    lessonRetryIndexesRef.current = []
     setLessonAnswer('')
     setLessonFeedback('')
     setLessonFinished(false)
@@ -1050,7 +956,7 @@ function App() {
   const checkLessonAnswer = (option) => {
     if (lessonFeedback || lessonFinished) return
 
-    const exercise = lessonExercises[lessonQuestionIndex]
+    const exercise = currentLessonExercise
     const isCorrect = option === exercise.ans
     setLessonAnswer(option)
     playQuizSound(isCorrect, quizSoundEnabled, quizAudioContextRef)
@@ -1061,12 +967,32 @@ function App() {
       setStreak((value) => value + 1)
     } else {
       setLessonFeedback('incorrect')
+      const exerciseIndex = lessonExerciseQueue[lessonQuestionIndex]
+      if (!lessonRetryIndexesRef.current.includes(exerciseIndex)) {
+        lessonRetryIndexesRef.current = [...lessonRetryIndexesRef.current, exerciseIndex]
+      }
       setHearts((value) => Math.max(0, value - 1))
     }
   }
 
   const nextLessonQuestion = () => {
-    if (lessonQuestionIndex + 1 >= lessonExercises.length) {
+    if (lessonQuestionIndex + 1 < lessonExerciseQueue.length) {
+      setLessonQuestionIndex((value) => value + 1)
+      setLessonAnswer('')
+      setLessonFeedback('')
+      return
+    }
+
+    if (lessonRetryIndexesRef.current.length > 0) {
+      setLessonExerciseQueue(lessonRetryIndexesRef.current)
+      lessonRetryIndexesRef.current = []
+      setLessonQuestionIndex(0)
+      setLessonAnswer('')
+      setLessonFeedback('')
+      return
+    }
+
+    if (lessonQuestionIndex + 1 >= lessonExerciseQueue.length) {
       setLessonFinished(true)
       setCompletedLessons((value) => ({
         ...value,
@@ -1077,9 +1003,6 @@ function App() {
       return
     }
 
-    setLessonQuestionIndex((value) => value + 1)
-    setLessonAnswer('')
-    setLessonFeedback('')
   }
 
   const exitLesson = () => {
@@ -2014,7 +1937,7 @@ function App() {
               <div className="practice-header">
                 <button type="button" className="practice-close" onClick={exitLesson}>×</button>
                 <div className="practice-progress">
-                  <span style={{ width: `${((lessonQuestionIndex + 1) / lessonExercises.length) * 100}%` }} />
+                  <span style={{ width: `${((lessonQuestionIndex + 1) / lessonExerciseQueue.length) * 100}%` }} />
                 </div>
                 <div className="practice-hearts">❤️ {hearts} jon</div>
               </div>
@@ -2035,12 +1958,12 @@ function App() {
               ) : (
                 <>
                   <div className="practice-copy">
-                    <span className="quiz-kicker">MASHQ {lessonQuestionIndex + 1}/{lessonExercises.length}</span>
-                    <h2>{lessonExercises[lessonQuestionIndex].q}</h2>
+                    <span className="quiz-kicker">MASHQ {lessonQuestionIndex + 1}/{lessonExerciseQueue.length}</span>
+                    <h2>{currentLessonExercise.q}</h2>
                   </div>
                   <div className="lesson-options">
-                    {getFourQuizOptions(lessonExercises[lessonQuestionIndex]).map((option) => {
-                      const exercise = lessonExercises[lessonQuestionIndex]
+                    {getFourQuizOptions(currentLessonExercise).map((option) => {
+                      const exercise = currentLessonExercise
                       const optionState = lessonFeedback
                         ? option === exercise.ans
                           ? 'correct'
@@ -2064,7 +1987,7 @@ function App() {
                   {lessonFeedback && (
                     <div className={`lesson-feedback ${lessonFeedback}`}>
                       <strong>{lessonFeedback === 'correct' ? 'To‘g‘ri!' : 'Xato!'}</strong>
-                      {lessonFeedback === 'incorrect' && ` To‘g‘ri javob: ${lessonExercises[lessonQuestionIndex].ans}`}
+                      {lessonFeedback === 'incorrect' && ` To‘g‘ri javob: ${currentLessonExercise.ans}`}
                       <button type="button" onClick={nextLessonQuestion}>
                         Davom etish →
                       </button>
@@ -2330,117 +2253,6 @@ function App() {
                     {snowEnabled ? 'Yoniq' : 'O‘chiq'}
                   </button>
                 </div>
-                <form className="settings-sms" onSubmit={saveSmsNotificationSettings}>
-                  <div className="settings-sms-heading">
-                    <h3>SMS eslatmalari</h3>
-                    <p>SMS yuborish uchun Twilio xizmati va server sozlamalari kerak.</p>
-                  </div>
-                  <label className="settings-sms-phone">
-                    <span>Telefon raqami</span>
-                    <input
-                      type="tel"
-                      autoComplete="tel"
-                      placeholder="+998901234567"
-                      value={smsPhoneNumber}
-                      onChange={(event) => {
-                        const nextPhoneNumber = event.target.value
-                        setSmsPhoneNumber(nextPhoneNumber)
-                        if (nextPhoneNumber.trim() !== smsPhoneNumber.trim()) {
-                          setSmsConsent(false)
-                          setSmsEnabled(false)
-                        }
-                      }}
-                    />
-                  </label>
-                  <label className="settings-sms-consent">
-                    <input
-                      type="checkbox"
-                      checked={smsConsent}
-                      onChange={(event) => {
-                        const consentGiven = event.target.checked
-                        setSmsConsent(consentGiven)
-                        if (!consentGiven) setSmsEnabled(false)
-                      }}
-                    />
-                    <span>Shu raqamga Oson Til’dan SMS olishga roziman.</span>
-                  </label>
-                  <p className="settings-sms-note">
-                    Telefon raqami tasdiqlash kodi bilan tekshirilmaydi. SMS vaqti: Toshkent vaqti (UTC+5).
-                  </p>
-                  <div className="settings-row">
-                    <div>
-                      <strong>SMS xabarlari</strong>
-                      <p>Barcha SMS eslatmalarini yoqing yoki o‘chiring.</p>
-                    </div>
-                    <button
-                      type="button"
-                      className={`settings-lock-toggle ${smsEnabled ? 'active' : ''}`}
-                      onClick={() => setSmsEnabled((value) => !value)}
-                      role="switch"
-                      aria-checked={smsEnabled}
-                    >
-                      <span />
-                      {smsEnabled ? 'Yoniq' : 'O‘chiq'}
-                    </button>
-                  </div>
-                  <div className="settings-row">
-                    <div>
-                      <strong>Ertalabki xabar</strong>
-                      <p>Har kuni soat 07:00 da: “Xayrli tong!”</p>
-                    </div>
-                    <button
-                      type="button"
-                      className={`settings-lock-toggle ${morningSmsEnabled ? 'active' : ''}`}
-                      onClick={() => setMorningSmsEnabled((value) => !value)}
-                      role="switch"
-                      aria-checked={morningSmsEnabled}
-                    >
-                      <span />
-                      {morningSmsEnabled ? 'Yoniq' : 'O‘chiq'}
-                    </button>
-                  </div>
-                  <div className="settings-row">
-                    <div>
-                      <strong>Kunlik test eslatmalari</strong>
-                      <p>Saytga kirmasangiz, 1, 2, 3, 7 va 10 kundan keyin yuboriladi.</p>
-                    </div>
-                    <button
-                      type="button"
-                      className={`settings-lock-toggle ${testSmsEnabled ? 'active' : ''}`}
-                      onClick={() => setTestSmsEnabled((value) => !value)}
-                      role="switch"
-                      aria-checked={testSmsEnabled}
-                    >
-                      <span />
-                      {testSmsEnabled ? 'Yoniq' : 'O‘chiq'}
-                    </button>
-                  </div>
-                  <div className="settings-row">
-                    <div>
-                      <strong>Reyting pasayishi</strong>
-                      <p>Leaderboardda o‘rningiz pasayganda xabar yuboriladi.</p>
-                    </div>
-                    <button
-                      type="button"
-                      className={`settings-lock-toggle ${rankDropSmsEnabled ? 'active' : ''}`}
-                      onClick={() => setRankDropSmsEnabled((value) => !value)}
-                      role="switch"
-                      aria-checked={rankDropSmsEnabled}
-                    >
-                      <span />
-                      {rankDropSmsEnabled ? 'Yoniq' : 'O‘chiq'}
-                    </button>
-                  </div>
-                  {smsSettingsError && (
-                    <p className="settings-sms-error" role="alert">{smsSettingsError}</p>
-                  )}
-                  {smsSettingsMessage && (
-                    <p className="settings-sms-success" role="status">{smsSettingsMessage}</p>
-                  )}
-                  <button className="settings-sms-save" type="submit" disabled={smsSettingsLoading}>
-                    {smsSettingsLoading ? 'Saqlanmoqda…' : 'SMS sozlamalarini saqlash'}
-                  </button>
-                </form>
                 <div className="settings-credit">
                   by Zizu · <a href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">Pen-swirl icon by Flaticon</a>
                 </div>

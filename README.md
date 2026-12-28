@@ -52,4 +52,4 @@ SMS delivery uses Twilio from a Supabase Edge Function; Twilio credentials must 
    );
    ```
 
-SMS is off by default. Users must enter an international-format phone number, explicitly consent, and enable SMS in site settings. Phone numbers are not verified by OTP. Reminders use Asia/Tashkent time: the morning greeting is sent at 07:00, the test reminder is sent after 1, 2, 3, 7, or 10 days without a recorded visit, and a leaderboard message is sent when a player's rank drops. Each category and all SMS can be switched off separately.
+SMS is off by default. Users may enter a local Uzbek number (`901234567` or `0901234567`) or an international-format number (`+998901234567`), explicitly consent, and enable SMS in site settings. Local numbers are converted to E.164 format before saving. Phone numbers are not verified by OTP. Reminders use Asia/Tashkent time: the morning greeting is sent at 07:00, the test reminder is sent after 1, 2, 3, 7, or 10 days without a recorded visit, and a leaderboard message is sent when a player's rank drops. Each category and all SMS can be switched off separately.

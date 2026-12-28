@@ -73,38 +73,3 @@ export const saveLeaderboardEntry = async (entry) => {
   if (error) throw error
 }
 
-export const fetchSmsPreferences = async (playerId) => {
-  const supabase = await getSupabaseClient()
-  const { data, error } = await supabase
-    .from('sms_notification_preferences')
-    .select('phone_number, sms_enabled, sms_consent, morning_enabled, test_enabled, rank_drop_enabled')
-    .eq('player_id', playerId)
-    .maybeSingle()
-
-  if (error) throw error
-  return data
-}
-
-export const saveSmsPreferences = async (playerId, preferences) => {
-  const supabase = await getSupabaseClient()
-  const { error } = await supabase
-    .from('sms_notification_preferences')
-    .upsert({
-      player_id: playerId,
-      phone_number: preferences.phoneNumber || null,
-      sms_enabled: preferences.smsEnabled,
-      sms_consent: preferences.smsConsent,
-      morning_enabled: preferences.morningEnabled,
-      test_enabled: preferences.testEnabled,
-      rank_drop_enabled: preferences.rankDropEnabled,
-    }, { onConflict: 'player_id', defaultToNull: false })
-
-  if (error) throw error
-}
-
-export const recordSmsVisit = async () => {
-  const supabase = await getSupabaseClient()
-  const { error } = await supabase.rpc('record_sms_visit')
-
-  if (error) throw error
-}

@@ -513,90 +513,6 @@ body {
   font-size: 13px;
 }
 
-.settings-sms {
-  display: grid;
-  gap: 10px;
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid #e2e8f0;
-}
-
-.settings-sms-heading h3 {
-  font-size: 17px;
-}
-
-.settings-sms-heading p,
-.settings-sms-note {
-  margin-top: 4px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.settings-sms-phone {
-  display: grid;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.settings-sms-phone input {
-  width: 100%;
-  min-height: 42px;
-  padding: 0 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #1e293b;
-  font: inherit;
-}
-
-.settings-sms-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: #334155;
-  font-size: 13px;
-}
-
-.settings-sms-consent input {
-  margin-top: 2px;
-  accent-color: #059669;
-}
-
-.settings-sms .settings-row {
-  margin-top: 0;
-}
-
-.settings-sms-error,
-.settings-sms-success {
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.settings-sms-error {
-  color: #b91c1c;
-}
-
-.settings-sms-success {
-  color: #047857;
-}
-
-.settings-sms-save {
-  min-height: 42px;
-  border: 0;
-  border-radius: 10px;
-  background: #059669;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.settings-sms-save:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
 .settings-credit {
   margin-top: 18px;
   color: #64748b;
@@ -3203,25 +3119,6 @@ body {
 :root[data-theme="dark"] .settings-modal,
 :root[data-theme="dark"] .settings-row {
   background: #1f2937;
-}
-
-:root[data-theme="dark"] .settings-sms {
-  border-top-color: #374151;
-}
-
-:root[data-theme="dark"] .settings-sms-phone input {
-  border-color: #374151;
-  background: #111827;
-  color: #e5e7eb;
-}
-
-:root[data-theme="dark"] .settings-sms-consent {
-  color: #cbd5e1;
-}
-
-:root[data-theme="dark"] .settings-sms-heading p,
-:root[data-theme="dark"] .settings-sms-note {
-  color: #94a3b8;
 }
 
 :root[data-theme="dark"] .settings-row p {
