@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import './App.css'
 import lingvoAiImage from './assets/lingvo-ai.png'
 import PuzzleGame from './PuzzleGame'
-import { SnowfallEffect, SnowPlayground } from './SnowEffects'
+import { SnowfallEffect } from './SnowEffects'
 import {
   fetchLeaderboard,
   leaderboardConfigured,
@@ -22,6 +22,16 @@ const profileFrames = [
   { id: 8, name: 'Konfet', gradient: 'linear-gradient(135deg, #f0abfc, #ec4899, #8b5cf6)' },
   { id: 9, name: 'Bahor', gradient: 'linear-gradient(135deg, #4ade80, #facc15, #fb7185)' },
   { id: 10, name: 'Kamalak', gradient: 'linear-gradient(135deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #8b5cf6)' },
+  { id: 11, name: 'Kosmos', gradient: 'linear-gradient(135deg, #020617, #312e81, #7c3aed, #38bdf8)' },
+  { id: 12, name: 'Olovli', gradient: 'linear-gradient(135deg, #7f1d1d, #dc2626, #f97316, #facc15)' },
+  { id: 13, name: 'Muzli', gradient: 'linear-gradient(135deg, #ecfeff, #67e8f9, #3b82f6, #6366f1)' },
+  { id: 14, name: 'Sakura', gradient: 'linear-gradient(135deg, #fdf2f8, #f9a8d4, #ec4899, #be185d)' },
+  { id: 15, name: 'O‘rmon', gradient: 'linear-gradient(135deg, #052e16, #16a34a, #84cc16, #d9f99d)' },
+  { id: 16, name: 'Tungi', gradient: 'linear-gradient(135deg, #111827, #374151, #6b7280, #d1d5db)' },
+  { id: 17, name: 'Yulduz', gradient: 'linear-gradient(135deg, #172554, #2563eb, #facc15, #ffffff)' },
+  { id: 18, name: 'Qum', gradient: 'linear-gradient(135deg, #78350f, #d97706, #fbbf24, #fde68a)' },
+  { id: 19, name: 'Neon', gradient: 'linear-gradient(135deg, #0f172a, #06b6d4, #22d3ee, #d946ef)' },
+  { id: 20, name: 'Sehrli', gradient: 'linear-gradient(135deg, #581c87, #9333ea, #c026d3, #f0abfc, #fef3c7)' },
 ]
 
 import { FlatIcon } from './FlatIcon'
@@ -70,11 +80,62 @@ const playQuizSound = (isCorrect, enabled = true, audioContextRef) => {
   playTone()
 }
 
+const playGiftSound = (audioContextRef) => {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext
+  if (!AudioContextClass) return
+
+  if (!audioContextRef.current || audioContextRef.current.state === 'closed') {
+    audioContextRef.current = new AudioContextClass()
+  }
+  const audioContext = audioContextRef.current
+  const playNotes = () => {
+    if (audioContext.state !== 'running') return
+    const notes = [523, 659, 784]
+    notes.forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator()
+      const gain = audioContext.createGain()
+      const startTime = audioContext.currentTime + index * 0.11
+      oscillator.type = 'sine'
+      oscillator.frequency.setValueAtTime(frequency, startTime)
+      gain.gain.setValueAtTime(0.0001, startTime)
+      gain.gain.exponentialRampToValueAtTime(0.14, startTime + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.18)
+      oscillator.connect(gain)
+      gain.connect(audioContext.destination)
+      oscillator.start(startTime)
+      oscillator.stop(startTime + 0.19)
+      oscillator.addEventListener('ended', () => {
+        oscillator.disconnect()
+        gain.disconnect()
+      }, { once: true })
+    })
+  }
+
+  if (audioContext.state !== 'running') {
+    void audioContext.resume()
+      .then(playNotes)
+      .catch((error) => console.error('Sovg‘a ovozini ishga tushirib bo‘lmadi.', error))
+    return
+  }
+  playNotes()
+}
+
 const getLocalDateKey = (date) => [
   date.getFullYear(),
   String(date.getMonth() + 1).padStart(2, '0'),
   String(date.getDate()).padStart(2, '0'),
 ].join('-')
+
+const getNameFontIndex = (name) => {
+  const fontIndex = [...String(name || 'Oson')].reduce(
+    (total, character) => total + character.codePointAt(0),
+    0,
+  ) % 30
+  return fontIndex
+}
+
+const getNameFontClass = (name, fontId = null) =>
+  `profile-name-font-${fontId ?? getNameFontIndex(name)}`
 
 const optimizeProfileImage = (file) => new Promise((resolve, reject) => {
   const imageUrl = URL.createObjectURL(file)
@@ -182,12 +243,14 @@ const makeWordQuizQuestion = (word, questionType, language) => {
     ],
   }
 
-  return questionForms[language][questionType]
+  const languageQuestions = questionForms[language]
+  return languageQuestions[questionType % languageQuestions.length]
 }
 
 function App() {
   const [selectedLang, setSelectedLang] = useState('ar')
   const quizAudioContextRef = useRef(null)
+  const giftRevealTimerRef = useRef(null)
   const [activeTab, setActiveTab] = useState('lessons')
   const [introVisible, setIntroVisible] = useState(true)
   const [wordCategory, setWordCategory] = useState('Barchasi')
@@ -208,8 +271,22 @@ function App() {
   const [lessonQuestionIndex, setLessonQuestionIndex] = useState(0)
   const [lessonAnswer, setLessonAnswer] = useState('')
   const [lessonFeedback, setLessonFeedback] = useState('')
+  const [lessonHintVisible, setLessonHintVisible] = useState(false)
+  const [giftRevealOpen, setGiftRevealOpen] = useState(false)
+  const [giftRevealPhase, setGiftRevealPhase] = useState('opening')
+  const [giftRevealFrame, setGiftRevealFrame] = useState(null)
   const [lessonExerciseQueue, setLessonExerciseQueue] = useState([])
   const lessonRetryIndexesRef = useRef([])
+  const [answerHints, setAnswerHints] = useState(() =>
+    Number(localStorage.getItem('osontil_answer_hints')) || 0
+  )
+  const [claimedChestRewards, setClaimedChestRewards] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('osontil_claimed_chests')) || {}
+    } catch {
+      return {}
+    }
+  })
   const [lessonFinished, setLessonFinished] = useState(false)
   const [activeUnitIndex, setActiveUnitIndex] = useState(null)
   const [quizFinished, setQuizFinished] = useState(false)
@@ -218,6 +295,8 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [dailyActivityOpen, setDailyActivityOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [profileFramesOpen, setProfileFramesOpen] = useState(false)
+  const [viewedLeaderboardPlayer, setViewedLeaderboardPlayer] = useState(null)
   const profileImageInputRef = useRef(null)
   const [profileImage, setProfileImage] = useState(() =>
     localStorage.getItem('osontil_profile_image') || ''
@@ -225,6 +304,12 @@ function App() {
   const [profileFrameId, setProfileFrameId] = useState(() => {
     const savedFrameId = Number(localStorage.getItem('osontil_profile_frame'))
     return profileFrames.some((frame) => frame.id === savedFrameId) ? savedFrameId : 0
+  })
+  const [profileFontId, setProfileFontId] = useState(() => {
+    const savedFontId = Number(localStorage.getItem('osontil_profile_font'))
+    return Number.isInteger(savedFontId) && savedFontId >= 0 && savedFontId < 30
+      ? savedFontId
+      : getNameFontIndex(localStorage.getItem('osontil_profile_name') || 'Oson')
   })
   const [dailyGiftOpenedDate, setDailyGiftOpenedDate] = useState(() =>
     localStorage.getItem('osontil_daily_gift_opened_date') || ''
@@ -247,6 +332,7 @@ function App() {
   const [profileEditing, setProfileEditing] = useState(false)
   const [profileDraftName, setProfileDraftName] = useState(profileName)
   const [profileDraftTagline, setProfileDraftTagline] = useState(profileTagline)
+  const [profileFontDraft, setProfileFontDraft] = useState(profileFontId)
   const [lastLessonDate, setLastLessonDate] = useState(() =>
     localStorage.getItem('osontil_last_lesson_date') || ''
   )
@@ -275,18 +361,7 @@ function App() {
   const [snowEnabled, setSnowEnabled] = useState(() =>
     localStorage.getItem('osontil_snow_enabled') !== 'false'
   )
-  const [snowFast, setSnowFast] = useState(false)
-  const [snowDepth, setSnowDepth] = useState(0)
-  const [snowballCount, setSnowballCount] = useState(0)
-  const [snowMotionEnabled, setSnowMotionEnabled] = useState(false)
-  const [snowMotionMessage, setSnowMotionMessage] = useState('')
-  const snowMotionRequestedRef = useRef(false)
-  const lastSnowShakeAtRef = useRef(0)
-  const snowBoostTimerRef = useRef(null)
-  const phoneTiltedRef = useRef(false)
-  const [lessonLockEnabled, setLessonLockEnabled] = useState(() =>
-    localStorage.getItem('osontil_lesson_lock') !== 'false'
-  )
+  const [lessonLockEnabled, setLessonLockEnabled] = useState(true)
   const [today, setToday] = useState(() => getLocalDateKey(new Date()))
   const [activityDays, setActivityDays] = useState(() => {
     try {
@@ -342,6 +417,14 @@ function App() {
   }, [completedLessons])
 
   useEffect(() => {
+    localStorage.setItem('osontil_answer_hints', String(answerHints))
+  }, [answerHints])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_claimed_chests', JSON.stringify(claimedChestRewards))
+  }, [claimedChestRewards])
+
+  useEffect(() => {
     localStorage.setItem('osontil_active_languages', JSON.stringify(activeLanguages))
   }, [activeLanguages])
 
@@ -392,6 +475,9 @@ function App() {
         if (currentPlayer.avatar) {
           setProfileImage((value) => value || currentPlayer.avatar)
         }
+        if (Number.isInteger(currentPlayer.profile_font)) {
+          setProfileFontId(currentPlayer.profile_font)
+        }
       }
       setLeaderboardReady(true)
     }
@@ -426,6 +512,7 @@ function App() {
       streak,
       activeLanguages,
       avatar: profileImage,
+      profileFont: profileFontId,
     })
       .then(() => refreshLeaderboard())
       .catch((error) => {
@@ -444,6 +531,7 @@ function App() {
     activeLanguages,
     leaderboardReady,
     leaderboardUserId,
+    profileFontId,
     profileName,
     profileImage,
     refreshLeaderboard,
@@ -490,58 +578,6 @@ function App() {
   }, [snowEnabled])
 
   useEffect(() => {
-    if (!snowEnabled || !snowMotionEnabled) return undefined
-
-    const handleDeviceMotion = (event) => {
-      const linearAcceleration = event.acceleration
-      const hasLinearAcceleration = linearAcceleration
-        && [linearAcceleration.x, linearAcceleration.y, linearAcceleration.z]
-          .some((value) => Number.isFinite(value))
-      const acceleration = hasLinearAcceleration ? linearAcceleration : event.accelerationIncludingGravity
-      if (!acceleration) return
-
-      const magnitude = Math.hypot(acceleration.x || 0, acceleration.y || 0, acceleration.z || 0)
-      const shakeThreshold = hasLinearAcceleration ? 10 : 19
-      const now = Date.now()
-      if (magnitude < shakeThreshold || now - lastSnowShakeAtRef.current < 850) return
-
-      lastSnowShakeAtRef.current = now
-      setSnowFast(true)
-      setSnowDepth((depth) => Math.min(depth + 24, 88))
-      setSnowMotionMessage('Telefon silkindi — qor tez yog‘yapti!')
-      window.clearTimeout(snowBoostTimerRef.current)
-      snowBoostTimerRef.current = window.setTimeout(() => {
-        setSnowFast(false)
-        setSnowMotionMessage('')
-      }, 1800)
-    }
-
-    const handleDeviceOrientation = (event) => {
-      const isPhoneTilted = (
-        Number.isFinite(event.beta) && Math.abs(event.beta) > 65
-      ) || (
-          Number.isFinite(event.gamma) && Math.abs(event.gamma) > 65
-        )
-      if (isPhoneTilted && !phoneTiltedRef.current) {
-        setSnowDepth(0)
-        setSnowballCount(0)
-        setSnowFast(false)
-        setSnowMotionMessage('Telefon yotqizildi — qorbola tugmadan tushib ketdi.')
-        window.clearTimeout(snowBoostTimerRef.current)
-      }
-      phoneTiltedRef.current = isPhoneTilted
-    }
-
-    window.addEventListener('devicemotion', handleDeviceMotion)
-    window.addEventListener('deviceorientation', handleDeviceOrientation)
-    return () => {
-      window.removeEventListener('devicemotion', handleDeviceMotion)
-      window.removeEventListener('deviceorientation', handleDeviceOrientation)
-      window.clearTimeout(snowBoostTimerRef.current)
-    }
-  }, [snowEnabled, snowMotionEnabled])
-
-  useEffect(() => {
     localStorage.setItem('osontil_profile_name', profileName)
   }, [profileName])
 
@@ -560,6 +596,10 @@ function App() {
   useEffect(() => {
     localStorage.setItem('osontil_profile_frame', String(profileFrameId))
   }, [profileFrameId])
+
+  useEffect(() => {
+    localStorage.setItem('osontil_profile_font', String(profileFontId))
+  }, [profileFontId])
 
   useEffect(() => {
     localStorage.setItem('osontil_daily_gift_opened_date', dailyGiftOpenedDate)
@@ -602,6 +642,12 @@ function App() {
 
   const current = courseData[selectedLang]
   const selectedProfileFrame = profileFrames.find((frame) => frame.id === profileFrameId)
+  const profileNameFontClass = getNameFontClass(profileName, profileFontId)
+  const profileDraftNameFontClass = getNameFontClass(profileDraftName, profileFontDraft)
+  const viewedPlayerNameFontClass = getNameFontClass(
+    viewedLeaderboardPlayer?.name,
+    viewedLeaderboardPlayer?.profile_font,
+  )
   const quizQuestionCount = quizQuestions.length || QUIZ_QUESTION_COUNT
   const activeQuestion = quizQuestions[qIndex] || current.quizzes[qIndex]
   const installApp = async () => {
@@ -618,48 +664,6 @@ function App() {
     const dismissedDate = getLocalDateKey(new Date())
     localStorage.setItem('osontil_install_banner_dismissed_date', dismissedDate)
     setInstallBannerDismissedDate(dismissedDate)
-  }
-  const requestSnowMotion = async () => {
-    if (snowMotionRequestedRef.current) return
-    snowMotionRequestedRef.current = true
-
-    const motionApi = window.DeviceMotionEvent
-    const orientationApi = window.DeviceOrientationEvent
-    if (!motionApi && !orientationApi) {
-      setSnowMotionMessage('Telefon sensori topilmadi. Qorni qo‘l bilan suring.')
-      return
-    }
-
-    try {
-      const motionPermission = typeof motionApi?.requestPermission === 'function'
-        ? motionApi.requestPermission()
-        : Promise.resolve('granted')
-      const orientationPermission = typeof orientationApi?.requestPermission === 'function'
-        ? orientationApi.requestPermission()
-        : Promise.resolve('granted')
-      const [motionResult, orientationResult] = await Promise.all([
-        motionPermission,
-        orientationPermission,
-      ])
-
-      if (motionResult !== 'granted' || orientationResult !== 'granted') {
-        setSnowMotionMessage('Telefon harakati uchun ruxsat berilmadi. Qorni qo‘l bilan suring.')
-        snowMotionRequestedRef.current = false
-        return
-      }
-
-      setSnowMotionEnabled(true)
-      setSnowMotionMessage('Telefonni silkiting — qor tez yog‘adi.')
-    } catch (error) {
-      console.error('Telefon harakati ruxsatini olib bo‘lmadi.', error)
-      setSnowMotionMessage('Telefon sensori yoqilmadi. Qorni qo‘l bilan suring.')
-      snowMotionRequestedRef.current = false
-    }
-  }
-  const rollSnowball = () => {
-    setSnowballCount((count) => Math.min(count + 1, 3))
-    setSnowDepth((depth) => Math.min(depth + 16, 88))
-    setSnowMotionMessage('')
   }
   const getFourQuizOptions = (question, quizIndex = null) => {
     const targetSlots = [0, 1, 3, 2]
@@ -894,16 +898,19 @@ function App() {
   const lessonExercises = lessonWords.map((word, index) =>
     makeWordQuizQuestion(word, index, selectedLang)
   )
-  const currentLessonExercise = lessonExercises[lessonExerciseQueue[lessonQuestionIndex]]
+  const currentLessonExercise =
+    lessonExercises[lessonExerciseQueue[lessonQuestionIndex] ?? 0] || lessonExercises[0]
   const startProfileEditing = () => {
     setProfileDraftName(profileName)
     setProfileDraftTagline(profileTagline)
+    setProfileFontDraft(profileFontId)
     setProfileEditing(true)
   }
   const saveProfileEditing = () => {
     const nextName = profileDraftName.trim()
     if (nextName) setProfileName(nextName)
     setProfileTagline((profileDraftTagline.trim() || "Til o‘rganaman").slice(0, 15))
+    setProfileFontId(profileFontDraft)
     setProfileEditing(false)
   }
   const dismissNamePrompt = () => {
@@ -949,6 +956,7 @@ function App() {
     lessonRetryIndexesRef.current = []
     setLessonAnswer('')
     setLessonFeedback('')
+    setLessonHintVisible(false)
     setLessonFinished(false)
     setActiveTab('lesson-practice')
   }
@@ -980,6 +988,7 @@ function App() {
       setLessonQuestionIndex((value) => value + 1)
       setLessonAnswer('')
       setLessonFeedback('')
+      setLessonHintVisible(false)
       return
     }
 
@@ -989,6 +998,7 @@ function App() {
       setLessonQuestionIndex(0)
       setLessonAnswer('')
       setLessonFeedback('')
+      setLessonHintVisible(false)
       return
     }
 
@@ -1005,6 +1015,12 @@ function App() {
 
   }
 
+  const useAnswerHint = () => {
+    if (lessonHintVisible || lessonFeedback || answerHints <= 0) return
+    setAnswerHints((value) => Math.max(0, value - 1))
+    setLessonHintVisible(true)
+  }
+
   const exitLesson = () => {
     setActiveTab('lessons')
     setLessonIndex(null)
@@ -1014,10 +1030,31 @@ function App() {
   const openDailyGift = () => {
     if (dailyGiftOpenedDate === today) return
 
-    const availableFrames = profileFrames.filter((frame) => frame.id !== profileFrameId)
-    const reward = availableFrames[Math.floor(Math.random() * availableFrames.length)]
+    const reward = profileFrames.find((frame) => frame.id > profileFrameId) || profileFrames[0]
     setProfileFrameId(reward.id)
     setDailyGiftOpenedDate(today)
+  }
+
+  const openChestGift = (chestIndex) => {
+    const chestKey = `${selectedLang}-${activeUnitIndex}-${chestIndex}`
+    if (claimedChestRewards[chestKey]) return
+    const reward = profileFrames.find((frame) => frame.id > profileFrameId) || profileFrames[0]
+    setProfileFrameId(reward.id)
+    setClaimedChestRewards((value) => ({ ...value, [chestKey]: true }))
+    setGiftRevealFrame(reward)
+    setGiftRevealPhase('opening')
+    setGiftRevealOpen(true)
+    playGiftSound(quizAudioContextRef)
+    window.clearTimeout(giftRevealTimerRef.current)
+    giftRevealTimerRef.current = window.setTimeout(() => setGiftRevealPhase('reward'), 900)
+    awardXp(20)
+    setAnswerHints((value) => value + 3)
+  }
+
+  const closeGiftReveal = () => {
+    window.clearTimeout(giftRevealTimerRef.current)
+    setGiftRevealOpen(false)
+    setGiftRevealPhase('opening')
   }
 
   const getAssistantReply = (question) => {
@@ -1311,7 +1348,7 @@ function App() {
 
   return (
     <>
-      {snowEnabled && <SnowfallEffect fast={snowFast} />}
+      {snowEnabled && <SnowfallEffect />}
       {!isAppInstalled && installBannerDismissedDate !== today && (
         <aside className="install-app-banner" aria-label="Oson Til ilovasini o‘rnatish">
           <div className="install-app-content">
@@ -1519,24 +1556,16 @@ function App() {
               </button>
             ))}
           </div>
-          {snowEnabled && (
-            <SnowPlayground
-              snowballCount={snowballCount}
-              onRollSnow={rollSnowball}
-              onEnableMotion={requestSnowMotion}
-              message={snowMotionMessage}
-            />
-          )}
+
           <button
             type="button"
             className={`mobile-leaderboard-nav ${activeTab === 'leaderboard' ? 'active' : ''}`}
             onClick={() => setActiveTab((tab) => tab === 'leaderboard' ? 'lessons' : 'leaderboard')}
             aria-current={activeTab === 'leaderboard' ? 'page' : undefined}
           >
-            {snowEnabled && snowDepth > 0 && (
+            {snowEnabled && (
               <span
                 className="leaderboard-snow-cap"
-                style={{ height: `${snowDepth}%` }}
                 aria-hidden="true"
               />
             )}
@@ -1607,7 +1636,13 @@ function App() {
                     aria-label="Galereyadan profil rasmi tanlash"
                     title="Rasm tanlash"
                   >
-                    <img className="profile-avatar-face" src={profileImage || lingvoAiImage} alt="" />
+                    {profileImage ? (
+                      <img className="profile-avatar-face" src={profileImage} alt="" />
+                    ) : (
+                      <span className={`profile-avatar-name ${profileNameFontClass}`}>
+                        {profileName.trim().slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
                     <span className="profile-status" />
                   </button>
                   <input
@@ -1627,9 +1662,27 @@ function App() {
                           saveProfileEditing()
                         }}
                       >
+                        <div className="profile-font-picker" aria-label="Profil shriftini tanlash">
+                          <span>Nom shrifti</span>
+                          <div>
+                            {Array.from({ length: 30 }, (_, fontId) => (
+                              <button
+                                key={fontId}
+                                type="button"
+                                className={`profile-font-option profile-name-font-${fontId} ${profileFontDraft === fontId ? 'selected' : ''}`}
+                                onClick={() => setProfileFontDraft(fontId)}
+                                aria-label={`${fontId + 1}-shrift`}
+                                aria-pressed={profileFontDraft === fontId}
+                              >
+                                Aa
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                         <input
                           value={profileDraftName}
                           maxLength={10}
+                          className={profileImage ? '' : profileDraftNameFontClass}
                           onChange={(event) => setProfileDraftName(event.target.value.slice(0, 10))}
                           aria-label="Profil ismi"
                           placeholder="Profil nomi"
@@ -1644,7 +1697,7 @@ function App() {
                       </form>
                     ) : (
                       <div className="profile-edit-current">
-                        <strong>{profileName}</strong>
+                        <strong className={profileNameFontClass}>{profileName}</strong>
                         <p>{profileTagline}</p>
                       </div>
                     )}
@@ -1681,7 +1734,7 @@ function App() {
                   }}>
                     <span><FlatIcon name="book" /></span><strong>Mening darslarim</strong><b>›</b>
                   </button>
-                  <button type="button">
+                  <button type="button" onClick={() => setProfileFramesOpen((open) => !open)}>
                     <span><FlatIcon name="trophy" /></span><strong>Yutuqlarim</strong><b>›</b>
                   </button>
                   <button type="button" onClick={() => setDailyActivityOpen(true)}>
@@ -1710,6 +1763,24 @@ function App() {
                   <FlatIcon name="logout" />
                   <strong>Hisobdan chiqish</strong>
                 </button>
+                {profileFramesOpen && (
+                  <div className="profile-frame-library">
+                    <h3>Profil ramkalari</h3>
+                    <p>Kunlik sovg‘alarni ochib yangi ramkalarni yig‘ing.</p>
+                    <div className="profile-frame-grid">
+                      {profileFrames.map((frame) => (
+                        <div
+                          key={frame.id}
+                          className={`profile-frame-option ${profileFrameId === frame.id ? 'selected' : ''}`}
+                          style={{ '--profile-frame-gradient': frame.gradient }}
+                        >
+                          <span />
+                          <strong>{frame.name}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </section>
             </div>
           )}
@@ -1792,18 +1863,21 @@ function App() {
                         <span className="unit-card-icon">★</span>
                         <strong>{lesson.title.replace(/^\d+-dars:\s*/, '')}</strong>
                         <small>{lesson.desc}</small>
-                        <span className="unit-card-action">10 darsni ochish →</span>
+                        <span className="unit-card-action">20 darsni ochish →</span>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="lesson-path ten-lesson-path">
+                  <div className="lesson-path twenty-lesson-path">
                     {unitLessonNames[activeUnitIndex].map((lessonName, index) => {
                       const completionKey = `${selectedLang}-${activeUnitIndex}-${index}`
                       const isComplete = completedLessons[completionKey]
                       const previousComplete = index === 0 || completedLessons[`${selectedLang}-${activeUnitIndex}-${index - 1}`]
                       const isUnlocked = !lessonLockEnabled || previousComplete
-                      const isCurrent = isUnlocked && !isComplete
+                      const isChestLesson = [4, 9, 14, 19].includes(index)
+                      const chestKey = `${selectedLang}-${activeUnitIndex}-${index}`
+                      const isChestComplete = isChestLesson && claimedChestRewards[chestKey]
+                      const isCurrent = isUnlocked && !isComplete && !isChestComplete
                       return (
                         <div
                           key={lessonName}
@@ -1811,21 +1885,36 @@ function App() {
                         >
                           {isCurrent && (
                             <div className="start-label">
-                              {index === 0 ? 'BOSHLASH' : 'DAVOM ETISH'}
+                              {index === 0 ? 'BOSHLASH' : isChestLesson ? 'SOVG‘ANI OCHISH' : 'DAVOM ETISH'}
                               <span />
                             </div>
                           )}
-                          <button
-                            type="button"
-                            className="lesson-node"
-                            onClick={() => isUnlocked && startLesson(index)}
-                            disabled={!isUnlocked}
-                            aria-label={`${index + 1}-dars: ${lessonName}${isUnlocked ? '' : ' - qulflangan'}`}
-                          >
-                            {isComplete ? '★' : isUnlocked ? '★' : '🔒'}
-                          </button>
-                          <span className="path-stop-title">{index + 1}-dars: {lessonName}</span>
-                          {index < 9 && <div className="path-line" />}
+                          {isChestLesson ? (
+                            <button
+                              type="button"
+                              className="lesson-node lesson-chest-node"
+                              onClick={() => openChestGift(index)}
+                              disabled={!isUnlocked || isChestComplete}
+                              aria-label={`${index + 1}-dars sovg‘asi${isUnlocked ? '' : ' - qulflangan'}`}
+                              title={isChestComplete ? 'Sovg‘a ochilgan' : 'Sovg‘ani ochish'}
+                            >
+                              🎁
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="lesson-node"
+                              onClick={() => isUnlocked && startLesson(index)}
+                              disabled={!isUnlocked}
+                              aria-label={`${index + 1}-dars: ${lessonName}${isUnlocked ? '' : ' - qulflangan'}`}
+                            >
+                              {isComplete ? '★' : isUnlocked ? '★' : '🔒'}
+                            </button>
+                          )}
+                          <span className="path-stop-title">
+                            {isChestLesson ? `${index + 1}-sovg‘a` : `${index + 1}-dars: ${lessonName}`}
+                          </span>
+                          {index < unitLessonNames[activeUnitIndex].length - 1 && <div className="path-line" />}
                         </div>
                       )
                     })}
@@ -1872,6 +1961,10 @@ function App() {
                   {leaderboardRows.map((player, index) => {
                     const isCurrentPlayer = player.player_id === leaderboardUserId
                     const playerName = isCurrentPlayer ? profileName : player.name
+                    const playerNameFontClass = getNameFontClass(
+                      playerName,
+                      isCurrentPlayer ? profileFontId : player.profile_font,
+                    )
                     const playerLanguages = player.active_languages
                       .map((languageId) => courseData[languageId]?.name)
                       .filter(Boolean)
@@ -1880,6 +1973,15 @@ function App() {
                       <li
                         key={player.player_id}
                         className={`leaderboard-entry ${isCurrentPlayer ? 'current' : ''}`}
+                        onClick={() => setViewedLeaderboardPlayer(player)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            setViewedLeaderboardPlayer(player)
+                          }
+                        }}
                       >
                         <span className={`leaderboard-rank ${index < 3 ? `top-${index + 1}` : ''}`}>
                           {index + 1}
@@ -1891,12 +1993,12 @@ function App() {
                             alt={`${playerName} rasmi`}
                           />
                         ) : (
-                          <span className="leaderboard-avatar leaderboard-avatar-default">
+                          <span className={`leaderboard-avatar leaderboard-avatar-default ${playerNameFontClass}`}>
                             {playerName.charAt(0).toUpperCase()}
                           </span>
                         )}
                         <span className="leaderboard-user">
-                          <strong>{playerName}</strong>
+                          <strong className={playerNameFontClass}>{playerName}</strong>
                           <span>{playerLanguages.length ? playerLanguages.join(' · ') : 'Hali til tanlanmagan'}</span>
                         </span>
                         <span className="leaderboard-score">
@@ -1960,7 +2062,21 @@ function App() {
                   <div className="practice-copy">
                     <span className="quiz-kicker">MASHQ {lessonQuestionIndex + 1}/{lessonExerciseQueue.length}</span>
                     <h2>{currentLessonExercise.q}</h2>
+                    <button
+                      type="button"
+                      className="answer-hint-button"
+                      onClick={useAnswerHint}
+                      disabled={answerHints <= 0 || lessonHintVisible || Boolean(lessonFeedback)}
+                    >
+                      💡 Javob yordami · {answerHints}
+                    </button>
                   </div>
+                  {lessonHintVisible && (
+                    <p className="answer-hint-message" role="status">
+                      To‘g‘ri javob: <strong>{currentLessonExercise.ans}</strong>
+                    </p>
+                  )}
+
                   <div className="lesson-options">
                     {getFourQuizOptions(currentLessonExercise).map((option) => {
                       const exercise = currentLessonExercise
@@ -1970,7 +2086,9 @@ function App() {
                           : option === lessonAnswer
                             ? 'incorrect'
                             : 'muted'
-                        : ''
+                        : lessonHintVisible && option === exercise.ans
+                          ? 'hinted'
+                          : ''
                       return (
                         <button
                           key={option}
@@ -1996,6 +2114,66 @@ function App() {
                 </>
               )}
             </section>
+          )}
+
+          {viewedLeaderboardPlayer && (
+            <div
+              className="leaderboard-profile-overlay"
+              role="presentation"
+              onMouseDown={() => setViewedLeaderboardPlayer(null)}
+            >
+              <section
+                className="leaderboard-profile-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="leaderboard-profile-title"
+                onMouseDown={(event) => event.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className="leaderboard-profile-close"
+                  onClick={() => setViewedLeaderboardPlayer(null)}
+                  aria-label="Profilni yopish"
+                >
+                  ×
+                </button>
+                <div className="leaderboard-profile-avatar">
+                  {viewedLeaderboardPlayer.avatar ? (
+                    <img src={viewedLeaderboardPlayer.avatar} alt="" />
+                  ) : (
+                    <span>{viewedLeaderboardPlayer.name.charAt(0).toUpperCase()}</span>
+                  )}
+                </div>
+                <h2
+                  id="leaderboard-profile-title"
+                  className={viewedPlayerNameFontClass}
+                >
+                  {viewedLeaderboardPlayer.name}
+                </h2>
+                <p>Leaderboard ishtirokchisi</p>
+                <div className="leaderboard-profile-bio">
+                  <strong>Tarjimai hol</strong>
+                  <p>
+                    {viewedLeaderboardPlayer.player_id === leaderboardUserId
+                      ? profileTagline
+                      : `${viewedLeaderboardPlayer.name} ${viewedLeaderboardPlayer.score} XP to‘plagan va ${viewedLeaderboardPlayer.streak}-kun streakga ega.`}
+                  </p>
+                </div>
+                <div className="leaderboard-profile-stats">
+                  <div><strong>{viewedLeaderboardPlayer.score}</strong><span>XP</span></div>
+                  <div><strong>{viewedLeaderboardPlayer.streak}</strong><span>Streak</span></div>
+                </div>
+                <div className="leaderboard-profile-languages">
+                  <strong>O‘rganayotgan tillar</strong>
+                  <p>
+                    {viewedLeaderboardPlayer.active_languages
+                      .map((languageId) => courseData[languageId]?.name)
+                      .filter(Boolean)
+                      .join(' · ') || 'Hali til tanlanmagan'}
+                  </p>
+                </div>
+              </section>
+            </div>
           )}
 
           {/* 2. LUG'AT VA OVOZLI O'QISH BO'LIMI */}
@@ -2151,6 +2329,91 @@ function App() {
                     <span style={{ width: `${Math.min(activityWeek.filter((item) => item.completed).length / 7 * 100, 100)}%` }} />
                   </div>
                 </div>
+
+                <div className="activity-frame-library">
+                  <h3>Profil ramkalari · 20 ta</h3>
+                  <div className="activity-frame-grid">
+                    {profileFrames.map((frame) => (
+                      <div
+                        key={frame.id}
+                        className={`activity-frame-option ${profileFrameId === frame.id ? 'selected' : ''}`}
+                        style={{ '--profile-frame-gradient': frame.gradient }}
+                      >
+                        <span />
+                        <strong>{frame.name}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            </div>
+          )}
+
+          {giftRevealOpen && (
+            <div
+              className="gift-reveal-overlay"
+              role="presentation"
+              onMouseDown={closeGiftReveal}
+            >
+              <section
+                className={`gift-reveal-modal ${giftRevealPhase}`}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="gift-reveal-title"
+                onMouseDown={(event) => event.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className="gift-reveal-close"
+                  onClick={closeGiftReveal}
+                  aria-label="Sovg‘ani yopish"
+                >
+                  ×
+                </button>
+                {giftRevealPhase === 'opening' ? (
+                  <div className="gift-reveal-opening">
+                    <div className="gift-reveal-chest" aria-hidden="true">
+                      <span className="gift-reveal-lid" />
+                      <span className="gift-reveal-body">
+                        <span className="gift-reveal-lock" />
+                      </span>
+                    </div>
+                    <h2 id="gift-reveal-title">Sovg‘a ochilmoqda...</h2>
+                    <p>Qanday mukofot tushishini ko‘ring!</p>
+                  </div>
+                ) : (
+                  <div className="gift-reveal-reward">
+                    <span className="gift-reveal-kicker">SOVG‘A OCHILDI!</span>
+                    <h2 id="gift-reveal-title">Mukofotlaringiz</h2>
+                    <div className="gift-reveal-items">
+                      <div className="gift-reveal-item">
+                        <span>⭐</span>
+                        <strong>+20 XP</strong>
+                        <small>Ball</small>
+                      </div>
+                      <div className="gift-reveal-item">
+                        <span>💡</span>
+                        <strong>3 ta</strong>
+                        <small>Javob yordami</small>
+                      </div>
+                      {giftRevealFrame && (
+                        <div className="gift-reveal-item gift-reveal-frame">
+                          <span
+                            className="gift-reveal-frame-avatar"
+                            style={{ '--profile-frame-gradient': giftRevealFrame.gradient }}
+                          >
+                            <img src={profileImage || lingvoAiImage} alt="" />
+                          </span>
+                          <strong>{giftRevealFrame.name}</strong>
+                          <small>Profil ramkasi</small>
+                        </div>
+                      )}
+                    </div>
+                    <button type="button" className="gift-reveal-continue" onClick={closeGiftReveal}>
+                      Davom etish
+                    </button>
+                  </div>
+                )}
               </section>
             </div>
           )}

@@ -6,6 +6,11 @@ export const leaderboardConfigured = Boolean(supabaseUrl && supabaseKey)
 let supabasePromise
 let anonymousSignInPromise
 
+const isMissingProfileFontError = (error) =>
+  error?.code === '42703'
+  || error?.code === 'PGRST204'
+  || /profile_font/i.test(error?.message || '')
+
 const getSupabaseClient = async () => {
   if (!leaderboardConfigured) throw new Error('Supabase sozlamalari topilmadi.')
 
@@ -45,13 +50,23 @@ const getLeaderboardUser = async (supabase) => {
 export const fetchLeaderboard = async () => {
   const supabase = await getSupabaseClient()
   const user = await getLeaderboardUser(supabase)
-  const { data, error } = await supabase
+  let result = await supabase
     .from('leaderboard')
-    .select('player_id, name, score, streak, active_languages, avatar')
+    .select('player_id, name, score, streak, active_languages, avatar, profile_font')
     .order('score', { ascending: false })
     .order('streak', { ascending: false })
     .limit(100)
 
+  if (isMissingProfileFontError(result.error)) {
+    result = await supabase
+      .from('leaderboard')
+      .select('player_id, name, score, streak, active_languages, avatar')
+      .order('score', { ascending: false })
+      .order('streak', { ascending: false })
+      .limit(100)
+  }
+
+  const { data, error } = result
   if (error) throw error
   return { userId: user.id, rows: data }
 }
@@ -59,7 +74,7 @@ export const fetchLeaderboard = async () => {
 export const saveLeaderboardEntry = async (entry) => {
   const supabase = await getSupabaseClient()
   const user = await getLeaderboardUser(supabase)
-  const { error } = await supabase
+  let result = await supabase
     .from('leaderboard')
     .upsert({
       player_id: user.id,
@@ -68,8 +83,23 @@ export const saveLeaderboardEntry = async (entry) => {
       streak: Math.max(0, Math.floor(entry.streak)),
       active_languages: entry.activeLanguages,
       avatar: entry.avatar || null,
+      profile_font: entry.profileFont,
     }, { onConflict: 'player_id' })
 
+  if (isMissingProfileFontError(result.error)) {
+    result = await supabase
+      .from('leaderboard')
+      .upsert({
+        player_id: user.id,
+        name: entry.name.slice(0, 40),
+        score: Math.max(0, Math.floor(entry.score)),
+        streak: Math.max(0, Math.floor(entry.streak)),
+        active_languages: entry.activeLanguages,
+        avatar: entry.avatar || null,
+      }, { onConflict: 'player_id' })
+  }
+
+  const { error } = result
   if (error) throw error
 }
 
