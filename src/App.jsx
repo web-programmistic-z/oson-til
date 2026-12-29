@@ -126,6 +126,12 @@ const getLocalDateKey = (date) => [
   String(date.getDate()).padStart(2, '0'),
 ].join('-')
 
+const getPreviousDateKey = (dateKey) => {
+  const date = new Date(`${dateKey}T12:00:00`)
+  date.setDate(date.getDate() - 1)
+  return getLocalDateKey(date)
+}
+
 const getNameFontIndex = (name) => {
   const fontIndex = [...String(name || 'Oson')].reduce(
     (total, character) => total + character.codePointAt(0),
@@ -305,7 +311,16 @@ function App() {
   const [selectedAnswer, setSelectedAnswer] = useState('')
   const [notes, setNotes] = useState(() => localStorage.getItem('osontil_notes') || '')
   const [hearts, setHearts] = useState(() => Number(localStorage.getItem('osontil_hearts')) || 5)
-  const [streak, setStreak] = useState(() => Number(localStorage.getItem('osontil_streak')) || 0)
+  const [streak, setStreak] = useState(() => {
+    const savedDate = localStorage.getItem('osontil_streak_last_date')
+    const todayKey = getLocalDateKey(new Date())
+    const isRecent = savedDate === todayKey
+      || savedDate === getPreviousDateKey(todayKey)
+    return isRecent ? Number(localStorage.getItem('osontil_streak')) || 0 : 0
+  })
+  const [streakLastDate, setStreakLastDate] = useState(() =>
+    localStorage.getItem('osontil_streak_last_date') || ''
+  )
   const [lessonIndex, setLessonIndex] = useState(null)
   const [lessonQuestionIndex, setLessonQuestionIndex] = useState(0)
   const [lessonAnswer, setLessonAnswer] = useState('')
@@ -314,6 +329,7 @@ function App() {
   const [giftRevealOpen, setGiftRevealOpen] = useState(false)
   const [giftRevealPhase, setGiftRevealPhase] = useState('opening')
   const [giftRevealFrame, setGiftRevealFrame] = useState(null)
+  const [giftRevealXp, setGiftRevealXp] = useState(20)
   const [lessonExerciseQueue, setLessonExerciseQueue] = useState([])
   const lessonRetryIndexesRef = useRef([])
   const [answerHints, setAnswerHints] = useState(() =>
@@ -456,6 +472,10 @@ function App() {
   }, [streak])
 
   useEffect(() => {
+    localStorage.setItem('osontil_streak_last_date', streakLastDate)
+  }, [streakLastDate])
+
+  useEffect(() => {
     localStorage.setItem('osontil_completed_lessons', JSON.stringify(completedLessons))
   }, [completedLessons])
 
@@ -508,7 +528,6 @@ function App() {
       const currentPlayer = result.rows.find((row) => row.player_id === result.userId)
       if (currentPlayer) {
         setScore((value) => Math.max(value, currentPlayer.score))
-        setStreak((value) => Math.max(value, currentPlayer.streak))
         setActiveLanguages((value) => [
           ...new Set([...value, ...currentPlayer.active_languages]),
         ])
@@ -598,10 +617,17 @@ function App() {
       setToday(nextDate)
       setDailyXp(0)
       setActivityDays((days) => days.includes(nextDate) ? days : [...days, nextDate])
+      if (
+        streakLastDate
+        && streakLastDate !== nextDate
+        && streakLastDate !== getPreviousDateKey(nextDate)
+      ) {
+        setStreak(0)
+      }
     }, 60_000)
 
     return () => window.clearInterval(dateCheck)
-  }, [today])
+  }, [streakLastDate, today])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -889,6 +915,12 @@ function App() {
       languages.includes(selectedLang) ? languages : [...languages, selectedLang]
     )
     setActivityDays((days) => days.includes(today) ? days : [...days, today])
+    if (streakLastDate !== today) {
+      setStreak((currentStreak) =>
+        streakLastDate === getPreviousDateKey(today) ? currentStreak + 1 : 1
+      )
+      setStreakLastDate(today)
+    }
   }
 
   const getQuizExplanation = () => {
@@ -912,7 +944,6 @@ function App() {
       setFeedback("To'g'ri javob! +10 ball")
       awardXp(10)
       setQuizCorrect((value) => value + 1)
-      setStreak((value) => value + 1)
     } else {
       setFeedback(`Noto'g'ri. To'g'ri javob: ${correctAns}`)
       setQuizHearts((value) => Math.max(0, value - 1))
@@ -1020,7 +1051,6 @@ function App() {
     if (isCorrect) {
       setLessonFeedback('correct')
       awardXp(5)
-      setStreak((value) => value + 1)
     } else {
       setLessonFeedback('incorrect')
       const exerciseIndex = lessonExerciseQueue[lessonQuestionIndex]
@@ -1086,16 +1116,18 @@ function App() {
   const openChestGift = (chestIndex) => {
     const chestKey = `${selectedLang}-${activeUnitIndex}-${chestIndex}`
     if (claimedChestRewards[chestKey]) return
+    const giftXp = 10 + Math.ceil(chestIndex / 5) * 5
     const reward = profileFrames.find((frame) => frame.id > profileFrameId) || profileFrames[0]
     setProfileFrameId(reward.id)
     setClaimedChestRewards((value) => ({ ...value, [chestKey]: true }))
     setGiftRevealFrame(reward)
+    setGiftRevealXp(giftXp)
     setGiftRevealPhase('opening')
     setGiftRevealOpen(true)
     playGiftSound(quizAudioContextRef)
     window.clearTimeout(giftRevealTimerRef.current)
     giftRevealTimerRef.current = window.setTimeout(() => setGiftRevealPhase('reward'), 900)
-    awardXp(20)
+    awardXp(giftXp)
     setAnswerHints((value) => value + 3)
   }
 
@@ -2158,12 +2190,17 @@ function App() {
                   </div>
                   {lessonHintVisible && (
                     <p className="answer-hint-message" role="status">
-                      To‘g‘ri javob: <strong>{currentLessonExercise.ans}</strong>
+                      To‘g‘ri javob:{' '}
+                      <strong>
+                        {String.fromCharCode(
+                          65 + getFourQuizOptions(currentLessonExercise).indexOf(currentLessonExercise.ans),
+                        )}
+                      </strong>
                     </p>
                   )}
 
                   <div className="lesson-options">
-                    {getFourQuizOptions(currentLessonExercise).map((option) => {
+                    {getFourQuizOptions(currentLessonExercise).map((option, optionIndex) => {
                       const exercise = currentLessonExercise
                       const optionState = lessonFeedback
                         ? option === exercise.ans
@@ -2182,6 +2219,9 @@ function App() {
                           onClick={() => checkLessonAnswer(option)}
                           disabled={Boolean(lessonFeedback)}
                         >
+                          <span className="lesson-option-letter">
+                            {String.fromCharCode(65 + optionIndex)}
+                          </span>
                           {option}
                         </button>
                       )
@@ -2473,7 +2513,7 @@ function App() {
                     <div className="gift-reveal-items">
                       <div className="gift-reveal-item">
                         <span>⭐</span>
-                        <strong>+20 XP</strong>
+                        <strong>+{giftRevealXp} XP</strong>
                         <small>Ball</small>
                       </div>
                       <div className="gift-reveal-item">

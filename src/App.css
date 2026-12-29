@@ -655,6 +655,20 @@ body {
   font-size: 13px;
 }
 
+.lesson-option-letter {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border: 1px solid #bbf7d0;
+  border-radius: 9px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 13px;
+  font-weight: 900;
+}
+
 .activity-gift-reward-avatar {
   display: grid;
   width: 54px;
