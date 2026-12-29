@@ -29,6 +29,10 @@
 }
 
 @media (max-width: 768px) {
+  .falling-snowflake:nth-child(n + 19) {
+    display: none;
+  }
+
   .mobile-leaderboard-nav {
     position: relative;
     overflow: visible;

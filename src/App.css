@@ -3739,7 +3739,36 @@ body {
 }
 
 @media (max-width: 480px) {
+  .flat-icon {
+    animation: none !important;
+  }
+
+  .profile-settings .fa-gear,
+  .profile-user-id-toggle wa-icon {
+    animation: none;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+  }
+
   body {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .lms-container,
+  .main-area,
+  .main-area.quiz-active {
+    min-width: 0;
     overflow-x: hidden;
   }
 
@@ -4028,7 +4057,7 @@ body {
   place-items: center;
 }
 
-.profile-settings .settings-user-icon {
+.profile-settings .fa-gear {
   font-size: 28px;
   line-height: 1;
   animation: iconSpinSoft 4s ease-in-out infinite;
@@ -4322,6 +4351,73 @@ body {
 .profile-stats small {
   color: #94a3b8;
   font-size: 13px;
+}
+
+.profile-user-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -8px 0 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(79, 205, 53, 0.35);
+  border-radius: 14px;
+  background: rgba(240, 253, 244, 0.72);
+  color: #166534;
+}
+
+.profile-user-id wa-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  font-size: 28px;
+}
+
+.profile-user-id > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-user-id small {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.profile-user-id strong {
+  overflow: hidden;
+  color: inherit;
+  font-family: monospace;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-user-id-toggle {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  margin-left: auto;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #166534;
+  cursor: pointer;
+}
+
+.profile-user-id-toggle:hover {
+  background: rgba(79, 205, 53, 0.12);
+}
+
+.profile-user-id-toggle wa-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
 }
 
 .profile-menu {

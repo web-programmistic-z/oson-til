@@ -137,6 +137,45 @@ const getNameFontIndex = (name) => {
 const getNameFontClass = (name, fontId = null) =>
   `profile-name-font-${fontId ?? getNameFontIndex(name)}`
 
+const getPublicProfileIdPrefix = (name) => {
+  const firstCharacter = String(name || '').trim().charAt(0).toUpperCase()
+  return /[\p{L}\p{N}]/u.test(firstCharacter) ? firstCharacter : 'O'
+}
+
+const createPublicProfileId = (name) => {
+  const randomValues = new Uint8Array(5)
+  window.crypto.getRandomValues(randomValues)
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const suffix = Array.from(randomValues, (value) => alphabet[value % alphabet.length]).join('')
+  return `OST-${getPublicProfileIdPrefix(name)}${suffix}`
+}
+
+const getPublicProfileId = (name) => {
+  const savedId = localStorage.getItem('osontil_public_profile_id')
+  const savedName = localStorage.getItem('osontil_public_profile_name') || ''
+  const prefix = getPublicProfileIdPrefix(name)
+  if (savedId?.startsWith(`OST-${prefix}`) && savedName === name) return savedId
+
+  const newId = createPublicProfileId(name)
+  localStorage.setItem('osontil_public_profile_id', newId)
+  localStorage.setItem('osontil_public_profile_name', name)
+  return newId
+}
+
+const updatePublicProfileIdForFirstNameChange = (nextName) => {
+  const savedId = localStorage.getItem('osontil_public_profile_id')
+  const savedName = localStorage.getItem('osontil_public_profile_name')
+
+  if (!savedId || savedName === 'Oson_Til') {
+    const nextId = createPublicProfileId(nextName)
+    localStorage.setItem('osontil_public_profile_id', nextId)
+    localStorage.setItem('osontil_public_profile_name', nextName)
+    return nextId
+  }
+
+  return savedId
+}
+
 const optimizeProfileImage = (file) => new Promise((resolve, reject) => {
   const imageUrl = URL.createObjectURL(file)
   const image = new Image()
@@ -318,6 +357,10 @@ function App() {
   const [profileName, setProfileName] = useState(() =>
     localStorage.getItem('osontil_profile_name')?.trim() || 'Oson_Til'
   )
+  const [publicProfileId, setPublicProfileId] = useState(() =>
+    getPublicProfileId(localStorage.getItem('osontil_profile_name')?.trim() || 'Oson_Til')
+  )
+  const [publicProfileIdVisible, setPublicProfileIdVisible] = useState(false)
   const [profileTagline, setProfileTagline] = useState(() =>
     (localStorage.getItem('osontil_profile_tagline') || "Til o‘rganaman").slice(0, 15)
   )
@@ -908,7 +951,10 @@ function App() {
   }
   const saveProfileEditing = () => {
     const nextName = profileDraftName.trim()
-    if (nextName) setProfileName(nextName)
+    if (nextName) {
+      setProfileName(nextName)
+      setPublicProfileId(updatePublicProfileIdForFirstNameChange(nextName))
+    }
     setProfileTagline((profileDraftTagline.trim() || "Til o‘rganaman").slice(0, 15))
     setProfileFontId(profileFontDraft)
     setProfileEditing(false)
@@ -921,7 +967,9 @@ function App() {
     event.preventDefault()
     const nextName = namePromptDraft.trim()
     if (!nextName) return
-    setProfileName(nextName.slice(0, 10))
+    const nextProfileName = nextName.slice(0, 10)
+    setProfileName(nextProfileName)
+    setPublicProfileId(updatePublicProfileIdForFirstNameChange(nextProfileName))
     dismissNamePrompt()
   }
   const handleProfileImageChange = async (event) => {
@@ -1623,7 +1671,11 @@ function App() {
                     onClick={() => setSettingsOpen(true)}
                     aria-label="Sozlamalarni ochish"
                   >
-                    <i className="fi fi-bs-user-gear settings-user-icon" aria-hidden="true" />
+                    <i
+                      className="fa-solid fa-gear"
+                      style={{ color: 'rgb(61, 169, 40)' }}
+                      aria-hidden="true"
+                    />
                   </button>
                 </header>
 
@@ -1721,6 +1773,32 @@ function App() {
                   <div><span>❤️</span><strong>{hearts}</strong><small>Jon</small></div>
                 </div>
 
+                <div className="profile-user-id">
+                  <wa-icon
+                    name="id-card"
+                    style={{ color: 'rgb(79, 205, 53)' }}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <small>User ID</small>
+                    <strong title={publicProfileId}>
+                      {publicProfileIdVisible ? publicProfileId : '•'.repeat(publicProfileId.length)}
+                    </strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="profile-user-id-toggle"
+                    onClick={() => setPublicProfileIdVisible((visible) => !visible)}
+                    aria-label={publicProfileIdVisible ? 'User ID ni yashirish' : 'User ID ni ko‘rsatish'}
+                    title={publicProfileIdVisible ? 'Yashirish' : 'Ko‘rsatish'}
+                  >
+                    <wa-icon
+                      name={publicProfileIdVisible ? 'eye-slash' : 'eye'}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+
                 <div className="profile-menu">
                   <button type="button" onClick={() => {
                     setActiveTab('lessons')
@@ -1753,6 +1831,13 @@ function App() {
                     setProfileImage('')
                     setProfileFrameId(0)
                     setProfileEditing(false)
+                    localStorage.removeItem('osontil_public_profile_id')
+                    localStorage.removeItem('osontil_public_profile_name')
+                    const resetPublicProfileId = createPublicProfileId('Oson_Til')
+                    localStorage.setItem('osontil_public_profile_id', resetPublicProfileId)
+                    localStorage.setItem('osontil_public_profile_name', 'Oson_Til')
+                    setPublicProfileId(resetPublicProfileId)
+                    setPublicProfileIdVisible(false)
                     setNamePromptOpen(true)
                     setNamePromptDraft('Oson_Til')
                     localStorage.removeItem('osontil_name_prompt_dismissed')
